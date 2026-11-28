@@ -201,7 +201,7 @@ export const PREP_SCENARIOS = [
     effects: { preTest: { lastSmokingHours: [1.5, 5] }, dlco: { coHbPercent: [5, 12], coHbMeasured: true } },
     vars: (fx) => ({ h: fx.hours(fx.preTest.lastSmokingHours), cohb: fx.dlco.coHbPercent.toFixed(1) }),
     caveats: [
-      { id: 'cohb-measured-unadjusted', weight: 'major', text: 'The measured carboxyhemoglobin is above the endogenous level that the reference data already contain. The reported DLCO is not adjusted for it, so the DLCO and KCO are lower than they would be with a normal carboxyhemoglobin. Earlier standards gave a correction for carboxyhemoglobin; this project has not verified the current one, so none is applied here.' },
+      { id: 'cohb-measured-unadjusted', weight: 'major', text: 'The measured carboxyhemoglobin is above the endogenous level that the reference data already contain. The reported DLCO is not adjusted for it, so the DLCO and KCO are lower than they would be with a normal carboxyhemoglobin. The 2017 ERS/ATS standard recommends adjusting the reference value for carboxyhemoglobin when it is known to be raised or suspected to be; the scored classification here does not use that adjustment.' },
     ],
     decoyCaveats: [{ id: 'decoy-cohb-va', text: 'The raised carboxyhemoglobin lowers the VA.' }],
     confidence: 'medium', source: 'SPEC-22; S2 search summary; S22',

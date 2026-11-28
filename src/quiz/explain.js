@@ -50,7 +50,7 @@ function explainSeverity(item, prep) {
   if (s?.scored) {
     const measure = s.measure === 'tlc' ? 'TLC' : 'FEV₁';
     const context = s.measure === 'tlc' ? 'TLC below its lower limit establishes restrictive impairment.' : 'FEV₁/FVC below its lower limit establishes obstruction, even when FEV₁ is within its reference range.';
-    return `<p>${context} ${measure} grades the impairment: mild to z −2.5, moderate to −4.0, severe below. Continuous full-precision bins resolve the rounded prose of the 2022 standard (Figure 7), with the 2024 authors clarification (doi:10.1183/13993003.00055-2024).</p><p>The key band is <strong>${esc(s.id)}</strong> at a ${measure} z-score of ${num(s.z, 2)}. Physiological impairment is not overall disease severity.</p>`;
+    return `<p>${context} ${measure} grades the impairment: mild to z −2.5, moderate to −4.0, severe below. Continuous full-precision bins resolve the rounded prose of the 2022 standard (Figure 7), with the 2024 authors clarification (doi:10.1183/13993003.00055-2024).</p><p>The key band is <strong>${esc(s.id)}</strong> at a ${measure} z-score of ${num(s.z, 2)}. Physiological impairment is not overall disease severity.</p>${s.measure === 'fev1' && s.fev1WithinLimits ? '<p class="note">The 2022 text defines no severity band when FEV₁ is within limits and lists a low ratio with normal FEV₁ as possibly a normal variant (dysanapsis). Grading it mild follows the authors reply of 2024, whose reading is pending independent confirmation in this project.</p>' : ''}`;
   }
   return '<p>No single composite grade is assigned here. FEV₁ grades obstruction, TLC grades restriction, and DLCO grades diffusion impairment. Interpret these components separately.</p>';
 
