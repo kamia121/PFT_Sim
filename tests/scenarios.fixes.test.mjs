@@ -307,7 +307,8 @@ test('smaller overstatements are corrected in the scenario text', () => {
   // COHb: older standards gave a correction; the current one is unverified here.
   const cohb = caveat('cohb-measured-unadjusted');
   assert.ok(!/not settled/.test(cohb));
-  assert.match(cohb, /Earlier standards gave a correction for carboxyhemoglobin; this project has not verified the current one/);
+  assert.match(cohb, /recommends adjusting the reference value for carboxyhemoglobin when/);
+  assert.match(cohb, /scored classification here does not use that adjustment/);
   // Obesity is not taught as raising the DLCO anywhere a statement is true.
   const decoyIds = new Set(SCENARIOS.flatMap((s) => s.decoyCaveats.map((d) => d.id)));
   for (const s of SCENARIOS) for (const t of [...s.variants, ...s.comments, ...s.caveats.map((c) => c.text)]) {

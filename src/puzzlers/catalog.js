@@ -8,8 +8,8 @@ const foer = ['Foer 2021: reference inputs in transgender patients', 'https://pm
 /** Fixed synthetic raw values only. No numerical GLI outputs or unverified label changes are authored. */
 export const PUZZLERS = Object.freeze([
   definePuzzler({
-    id: 'same-breath-new-benchmark', version: 1, title: 'The lungs did not worsen overnight',
-    intro: 'A Black patient brings two copies of the same acceptable study. The software prints different percent-predicted values. Investigate what changed before interpreting a trend.',
+    id: 'same-breath-new-benchmark', version: 1, title: 'Two copies of one study',
+    intro: 'A Black patient brings two copies of the same acceptable study. The software prints different percent-predicted values.',
     measurements: [{ label: 'FEV₁, both copies', value: 2.7, unit: 'L' }, { label: 'FVC, both copies', value: 3.6, unit: 'L' }, { label: 'TLC, both copies', value: 5.4, unit: 'L' }],
     sources: [ats2023, ['GLI Global original study', 'https://pubmed.ncbi.nlm.nih.gov/36383197/']],
     stages: [
@@ -22,8 +22,8 @@ export const PUZZLERS = Object.freeze([
     ],
   }),
   definePuzzler({
-    id: 'registration-field-changed', version: 1, title: 'The demographic field changed, not the breath',
-    intro: 'A transgender woman has two exports of one acceptable study after a registration update. The raw results agree. Identity and the sex input used by a reference model are separate information.',
+    id: 'registration-field-changed', version: 1, title: 'Two exports of one study',
+    intro: 'A transgender woman has two exports of one acceptable study after a registration update. The raw results agree.',
     measurements: [{ label: 'FEV₁, both exports', value: 3.1, unit: 'L' }, { label: 'FVC, both exports', value: 4.2, unit: 'L' }],
     sources: [ats2019, ers2022, foer],
     stages: [
@@ -36,27 +36,27 @@ export const PUZZLERS = Object.freeze([
     ],
   }),
   definePuzzler({
-    id: 'normal-fev1-low-ratio', version: 1, title: 'A reassuring first-second volume',
-    intro: 'An adult with exertional symptoms has a preserved FEV₁. The referral calls the study normal. Read the ratio before accepting the label.',
+    id: 'normal-fev1-low-ratio', version: 2, title: 'Spirometry in an adult with exertional symptoms',
+    intro: 'An adult with exertional symptoms has a preserved FEV₁. The referral calls the study normal.',
     measurements: [{ label: 'FEV₁', value: 4, unit: 'L' }, { label: 'FVC', value: 6, unit: 'L' }],
     sources: [ers2022, ['2024 authors clarification', 'https://doi.org/10.1183/13993003.00055-2024']],
     stages: [
       { reveal: 'The first page reports an FEV₁ within its reference range. Ratio limits and quality details are on the next page.',
         question: { id: 'ratio-check', domain: 'metadata', claims: ['reference.measurements'], prompt: 'What needs review before calling the study normal?', options: [['ratio', 'FEV₁/FVC against its reference limit, with test quality and metadata'], ['fev1', 'FEV₁ alone is enough to exclude obstruction'], ['copd', 'A large FVC establishes COPD']], accepted: ['ratio'], why: 'Obstruction is identified from a low ratio. FEV₁ and the ratio answer different questions.' } },
       { reveal: 'In this qualitative teaching scenario, the accepted report confirms FEV₁/FVC below LLN with FEV₁ above LLN. No numerical GLI prediction is implied by that condition.',
-        question: { id: 'grade', domain: 'interpretation', claims: ['severity.obstruction-normal-fev1'], prompt: 'Which physiological interpretation follows under the 2024 authors clarification?', options: [['mild', 'Mild obstructive impairment'], ['normal', 'Normal spirometry because FEV₁ is normal'], ['ungraded', 'Obstruction cannot be graded when FEV₁ is normal']], accepted: ['mild'], why: 'The authors clarification grades low-ratio obstruction with a normal FEV₁ as mild. This is impairment grading, not a measure of overall disease severity.' } },
+        question: { id: 'grade', domain: 'interpretation', claims: ['severity.obstruction-normal-fev1-grade'], prompt: 'Which statement about severity is best supported?', options: [['mild', 'Mild obstructive impairment, following the 2024 authors reply'], ['normal', 'Normal spirometry because FEV₁ is normal'], ['ungraded', 'The 2022 text defines no severity band when FEV₁ is within limits']], accepted: ['mild', 'ungraded'], why: 'The 2022 standard grades severity by z-score (mild to −2.5, moderate to −4, severe below) and calls z-scores above −1.645 normal. It defines no band for a low ratio with FEV₁ within limits and lists the pattern as possibly a normal variant (dysanapsis). The authors reply of 2024 is recorded in this project as classifying it as mild impairment; that reading has not been independently confirmed, so this question is not scored. Impairment grading is not a measure of overall disease severity.' } },
       { reveal: 'The FVC is large. There is no established pulmonary diagnosis and no longitudinal comparison yet.',
-        question: { id: 'context', domain: 'uncertainty', claims: ['severity.obstruction-normal-fev1'], prompt: 'Which qualification is appropriate?', options: [['assess', 'Consider dysanapsis and assess symptoms, exposures, quality and prior results'], ['diagnose', 'The ratio alone proves COPD'], ['dismiss', 'A large FVC excludes clinically important disease']], accepted: ['assess'], why: 'A low ratio with preserved FEV₁ can occur with dysanapsis. The clinical setting and longitudinal results matter; the pattern alone is not a COPD diagnosis.' } },
+        question: { id: 'context', domain: 'uncertainty', claims: ['pattern.low-ratio-normal-fev1'], prompt: 'Which qualification is appropriate?', options: [['assess', 'Consider dysanapsis and assess symptoms, exposures, quality and prior results'], ['diagnose', 'The ratio alone proves COPD'], ['dismiss', 'A large FVC excludes clinically important disease']], accepted: ['assess'], why: 'A low ratio with FEV₁ within normal limits may be a normal variant (dysanapsis); whether it represents airflow obstruction depends on the prior probability of obstructive disease and on further tests (2022 standard, p17 and Table 5). The clinical setting and longitudinal results matter; the pattern alone is not a COPD diagnosis.' } },
     ],
   }),
   definePuzzler({
-    id: 'normal-fvc-low-tlc', version: 1, title: 'The apparently reassuring spirometry',
-    intro: 'An adult has spirometry described as within range, but the volume section has been flagged. Determine which result should settle the physiological question.',
+    id: 'normal-fvc-low-tlc', version: 2, title: 'Spirometry with a flagged volume section',
+    intro: 'An adult has spirometry described as within range, but the volume section has been flagged.',
     measurements: [{ label: 'FEV₁', value: 3, unit: 'L' }, { label: 'FVC', value: 3.7, unit: 'L' }, { label: 'TLC', value: 4.2, unit: 'L' }],
     sources: [ers2022, ['Restriction despite normal spirometry: original study', 'https://pubmed.ncbi.nlm.nih.gov/40927550/']],
     stages: [
-      { reveal: 'The referral summary says that normal FVC rules out restriction. Plethysmography quality and its reference header have not yet been reviewed.',
-        question: { id: 'volume-check', domain: 'metadata', claims: ['volume.restriction'], prompt: 'What is the most useful next check?', options: [['check', 'Review measured TLC, volume quality and reference metadata'], ['ignore', 'Ignore the volume section because FVC is normal'], ['adjust', 'Apply a race factor to TLC until it agrees']], accepted: ['check'], why: 'Review the available TLC and its reliability. A usual spirometric screening relationship should not override a directly available volume result.' } },
+      { reveal: 'The referral summary states that the FVC is normal and that volume testing is not needed. Plethysmography quality and its reference header have not yet been reviewed.',
+        question: { id: 'volume-check', domain: 'metadata', claims: ['volume.restriction'], prompt: 'What is the most useful next check?', options: [['check', 'Review measured TLC, volume quality and reference metadata'], ['ignore', 'Ignore the volume section because FVC is normal'], ['adjust', 'Apply a race factor to TLC until it agrees']], accepted: ['check'], why: 'In adults a normal FVC and FEV₁/FVC ratio are highly reliable at ruling out restriction, and a normal FVC usually excludes it (2022 standard, p21 and Table 8). When a TLC has been measured, TLC is what defines restriction, so it is reviewed with its quality and reference metadata and is not overridden by the spirometric relationship.' } },
       { reveal: 'Assume the volume measurement and reference inputs are appropriate: TLC is below LLN, while FVC and FEV₁/FVC are not low. These are qualitative scenario conditions, not newly computed GLI outputs.',
         question: { id: 'restriction', domain: 'interpretation', claims: ['volume.restriction'], prompt: 'Which physiological pattern follows from those conditions?', options: [['restriction', 'Restrictive ventilatory impairment'], ['normal', 'Normal physiology because FVC is normal'], ['mixed', 'Mixed obstruction and restriction']], accepted: ['restriction'], why: 'TLC below LLN defines restrictive impairment. A normal ratio does not establish obstruction; normal FVC does not erase the measured TLC finding.' } },
       { reveal: 'The clinical team asks whether every patient with normal spirometry now needs lung-volume testing.',
