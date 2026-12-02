@@ -13,7 +13,7 @@ npm test
 npm start
 ```
 
-Open http://127.0.0.1:5173. Do not open `index.html` with `file://`, because the page loads its reference tables over HTTP. `npm run build` writes the static site to `dist/`.
+Open http://127.0.0.1:5173. `batch.html` builds sets of 1 to 10 cases of chosen types (PRISm, nonspecific, restriction, and others) and issues, and downloads them as one ZIP file or prints them as one PDF. Do not open `index.html` with `file://`, because the page loads its reference tables over HTTP. `npm run build` writes the static site to `dist/`.
 
 Browser check (Chromium; set `PFT_CHROMIUM` to an executable if Playwright's own download is not installed):
 

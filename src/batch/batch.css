@@ -1,0 +1,34 @@
+/* Batch page (batch.html): the selection form and the case list. The printed reports use src/report-page/page.css. */
+.bt-main > h1, .bt-main > .warn, .bt-controls, #bt-result { max-width: 70rem; margin-left: auto; margin-right: auto; }
+.bt-group { border: 1px solid var(--border); border-radius: 6px; margin: 0 0 12px; padding: 8px 12px 10px; background: var(--surface); }
+.bt-group legend { font-weight: 600; padding: 0 4px; }
+.bt-help { margin: 0 0 8px; font-size: .88rem; max-width: 60rem; }
+.bt-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 2px 16px; }
+.bt-checks label { display: flex; gap: 6px; align-items: flex-start; font-size: .93rem; line-height: 1.3; padding: 2px 0; }
+.bt-checks input { margin-top: .2em; flex: 0 0 auto; }
+.bt-issue-group { margin: 0 0 6px; }
+.bt-issue-group summary { cursor: pointer; font-weight: 600; font-size: .93rem; padding: 4px 0; }
+.bt-issue-group .bt-checks { padding: 2px 0 6px 18px; }
+.bt-issue-tools { margin: 0 0 6px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.bt-settings { align-items: flex-end; }
+.bt-settings input[type=number] { width: 11rem; }
+.bt-error { border-left: 3px solid var(--flag); padding-left: 12px; color: var(--flag); font-weight: 600; }
+.bt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; }
+.bt-actions label { display: inline-flex; gap: 6px; align-items: center; font-size: .93rem; }
+.bt-list td, .bt-list th { white-space: normal; vertical-align: top; }
+.bt-list td.key { color: var(--text-muted); }
+.bt-list.hide-key .key { display: none; }
+.bt-stage { margin-top: 12px; }
+.bt-doc + .bt-doc { margin-top: 28px; }
+@media print {
+  .bt-stage { margin: 0; }
+  .bt-doc + .bt-doc { margin-top: 0; break-before: page; page-break-before: always; }
+  .bt-main > .warn, #bt-status { display: none !important; }
+}
+@media (max-width: 640px) {
+  .bt-checks { grid-template-columns: 1fr; }
+  .bt-settings > * { flex: 1 1 100%; }
+  .bt-settings input[type=number], .bt-settings select { width: 100%; }
+  .bt-list { font-size: .85rem; }
+}
+.masthead .navlink { font-size: .95rem; font-weight: 400; margin-left: auto; margin-right: 12px; text-decoration: underline; }

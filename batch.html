@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2B73">
+  <meta name="description" content="Generate a batch of up to ten simulated pulmonary function reports of chosen patterns and test issues, and download or print them together. Educational use only.">
+  <link rel="icon" href="./assets/icons/favicon.ico" sizes="32x32">
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <title>PFT Sim batch | Case sets for teaching</title>
+  <script src="./src/ui/theme-boot.js"></script>
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./src/report/report.css">
+  <link rel="stylesheet" href="./src/sheets/sheets.css">
+  <link rel="stylesheet" href="./src/sheets/details.css">
+  <link rel="stylesheet" href="./src/report-page/page.css">
+  <link rel="stylesheet" href="./src/batch/batch.css">
+  <script type="module" src="./src/batch/app.js"></script>
+</head>
+<body>
+<header class="masthead"><a href="./" class="wordmark">PFT Sim</a><a href="./quiz.html" class="wordmark navlink">Quiz</a><button id="theme-toggle" type="button" class="theme-button" aria-label="Toggle light or dark theme">Dark mode</button></header>
+<main class="rp-main bt-main">
+  <h1>Case sets for teaching</h1>
+  <p class="warn"><strong>Educational use only.</strong> Cases are simulated and uncalibrated. This page does not provide patient-treatment recommendations and must not be used for clinical decisions.</p>
+  <form id="bt-form" class="bt-controls no-print" novalidate>
+    <fieldset class="bt-group"><legend>Case types</legend>
+      <p class="muted bt-help">A pattern type is accepted only when the interpretation key gives that pattern under the chosen spirometry equation. PRISm and obstruction with a low FVC are defined without lung volumes and are drawn as spirometry-only studies; nonspecific, restriction and mixed need a measured TLC and are drawn with the full panel.</p>
+      <div id="bt-types" class="bt-checks"></div>
+    </fieldset>
+    <fieldset class="bt-group"><legend>Issues (technologist notes)</legend>
+      <p class="muted bt-help">Each case carries one of the selected issues, and every selected issue appears once before any repeats. An issue is placed only on a case to which it applies. With no issue selected, the cases carry only the further notes chosen below.</p>
+      <p class="bt-issue-tools"><button type="button" class="secondary" id="bt-issues-none">Clear issues</button> <span id="bt-issue-count" class="muted"></span></p>
+      <div id="bt-issues"></div>
+    </fieldset>
+    <div class="toolbar bt-settings">
+      <label class="field">Number of cases<select id="bt-n"></select></label>
+      <label class="field">Spirometry reference<select id="bt-eq"><option value="GLIglobal">GLI Global 2022</option><option value="GLI2012">GLI-2012</option></select></label>
+      <label class="field">Test quality<select id="bt-technique"><option value="varies">Varies</option><option value="good">Good</option><option value="fair">Fair</option><option value="poor">Poor</option></select></label>
+      <label class="field">Severity<select id="bt-severity"><option value="varies">Varies</option><option value="1">Mild</option><option value="2">Moderate</option><option value="3">Severe</option></select></label>
+      <label class="field">Further random notes<select id="bt-extra"><option value="0">None</option><option value="1">One</option><option value="2">Two</option></select></label>
+      <label class="field">Batch seed<input type="number" id="bt-seed" min="0" max="4294967295" step="1"></label>
+      <button type="button" class="primary" id="bt-generate">Generate cases</button>
+    </div>
+    <p id="bt-error" class="bt-error" role="alert" hidden></p>
+  </form>
+  <section id="bt-result" class="no-print" aria-live="polite" hidden></section>
+  <div id="bt-stage" class="rp-stage bt-stage" hidden></div>
+  <p id="bt-status" class="visually-hidden" role="status" aria-live="polite"></p>
+</main>
+<footer class="footer">Generator version <span id="version"></span>. Reference data: Global Lung Function Initiative, used under its terms (see Method and limits on the practice page).</footer>
+</body>
+</html>
