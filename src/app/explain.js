@@ -11,7 +11,7 @@ export const PATTERN_TEXT = {
   ],
   obstruction: [
     'Airflow obstruction is present when the FEV₁/FVC ratio falls below its lower limit of normal. The ratio is used because the airways narrow or lose recoil and the first second of a forced expiration empties a smaller share of the vital capacity. A fixed ratio of 0.70 is not used here, because the lower limit changes with age, sex and height and a fixed value misclassifies older and younger people in opposite directions.',
-    'Severity is graded from the FEV₁ z-score, not from the ratio. RV/TLC above its upper limit can support gas trapping in context; TLC above its upper limit alone does not establish hyperinflation. Review fractional volumes and the clinical context; the TLC method matters, because gas dilution underestimates TLC where ventilation is uneven.',
+    'Severity is graded from the FEV₁ z-score, not from the ratio. RV/TLC above its upper limit can support gas trapping in context; TLC above its upper limit alone does not establish hyperinflation. Review fractional volumes and the clinical context; gas dilution underestimates TLC where ventilation is uneven, so the measurement method changes the result.',
   ],
   'obstruction-low-fvc': [
     'A low FEV₁/FVC ratio with a low FVC shows obstruction, but a low FVC can also arise from air trapping that prevents full emptying, or from coexisting restriction. Spirometry alone cannot separate these. Lung volumes are required: a low TLC identifies mixed disease, and a preserved or raised TLC with a raised RV identifies obstruction with air trapping.',
