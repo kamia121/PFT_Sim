@@ -6,11 +6,11 @@ code{font-family:"IBM Plex Mono","Source Code Pro",ui-monospace,monospace;font-s
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .masthead{display:flex;align-items:baseline;justify-content:space-between;gap:12px 20px;background:var(--header-bg);color:var(--header-text);border-bottom:1px solid var(--rule);padding:18px 20px 14px;flex-wrap:wrap}
 .wordmark{color:var(--ink);text-decoration:none;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:1.38rem;letter-spacing:-0.025em}
-.masthead .navlink{color:var(--muted);text-decoration:none;font-family:"IBM Plex Sans","Source Sans 3",sans-serif;font-size:.9rem;font-weight:400;padding:2px 0;border-bottom:2px solid transparent;transition:color .12s,border-color .12s}
+.masthead .navlink{color:var(--muted);text-decoration:none;font-family:"IBM Plex Sans","Source Sans 3",sans-serif;font-size:.9rem;font-weight:400;padding:2px 0;border-bottom:2px solid transparent}
 .masthead .navlink:hover{color:var(--ink);border-bottom-color:var(--accent)}
 .masthead .navlink[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
 .masthead a.wordmark + .navlink{margin-left:auto}
-.theme-button{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:5px 11px;font-family:"IBM Plex Mono","Source Code Pro",ui-monospace,monospace;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.theme-button{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:0;padding:5px 11px;font-family:"IBM Plex Mono","Source Code Pro",ui-monospace,monospace;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .theme-button:hover{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 main{max-width:70rem;margin:0 auto;padding:20px}
 h1{font-family:"Source Serif 4",Georgia,serif;font-size:1.85rem;margin:.2em 0 .35em;font-weight:600;letter-spacing:-0.02em;line-height:1.15}
@@ -25,7 +25,7 @@ h3{font-size:1.02rem;margin:1.1em 0 .4em;font-weight:600}
 .card{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--ink);border-radius:0;padding:14px 18px;margin:0 0 14px}
 .card>h2:first-child,.card>h3:first-child{margin-top:.2em}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-button.primary,button.secondary,.linkbutton{font:inherit;border-radius:0;padding:7px 14px;cursor:pointer;border:1px solid var(--rule);transition:background .12s,border-color .12s,color .12s}
+button.primary,button.secondary,.linkbutton{font:inherit;border-radius:0;padding:7px 14px;cursor:pointer;border:1px solid var(--rule)}
 button.primary{background:var(--trace-paw);border-color:var(--trace-paw);color:var(--on-accent)}
 button.primary:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--surface)}
 button.secondary,.linkbutton{background:var(--surface);color:var(--text)}
