@@ -43,7 +43,7 @@ const state = (page) => page.evaluate(() => ({
   label: document.querySelector('#theme-toggle').textContent,
   stored: (() => { try { return localStorage.getItem('pft-theme'); } catch { return 'unavailable'; } })(),
 }));
-const DARK_BG = 'rgb(17, 22, 21)', LIGHT_BG = 'rgb(250, 250, 248)';
+const DARK_BG = 'rgb(20, 22, 20)', LIGHT_BG = 'rgb(244, 241, 233)';
 
 try {
   for (const [name, url, ready] of PAGES) {
@@ -127,16 +127,16 @@ try {
       await page.waitForSelector(FIG[name], { state: 'attached', timeout: 15000 });
       const tag = `${name} ${width}px`;
       let c = await colors(page, name);
-      check(c.figs > 0 && c.fig === 'rgb(255, 255, 255)' && (c.paper === null || c.paper === 'rgb(255, 255, 255)'), `${tag}: light theme draws white paper and white figure panels (${c.paper}, ${c.fig})`);
+      check(c.figs > 0 && c.fig === 'rgb(252, 251, 247)' && (c.paper === null || c.paper === 'rgb(252, 251, 247)'), `${tag}: light theme draws light paper and light figure panels (${c.paper}, ${c.fig})`);
       await page.click('#theme-toggle');
       c = await colors(page, name);
-      check(c.fig === 'rgb(10, 19, 17)' && (c.paper === null || c.paper === 'rgb(24, 30, 29)'), `${tag}: dark theme draws dark paper and dark figure panels (${c.paper}, ${c.fig})`);
+      check(c.fig === 'rgb(17, 20, 18)' && (c.paper === null || c.paper === 'rgb(27, 30, 27)'), `${tag}: dark theme draws dark paper and dark figure panels (${c.paper}, ${c.fig})`);
       const low = await page.evaluate(lowContrast);
       check(low.length === 0, `${tag}: contrast of all visible text on the dark content${low.length ? ' ' + low.slice(0, 3).join('; ') : ''}`);
       check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${tag}: no horizontal overflow in dark`);
       await page.emulateMedia({ media: 'print' });
       c = await colors(page, name);
-      check(c.fig === 'rgb(255, 255, 255)' && (c.paper === null || c.paper === 'rgb(255, 255, 255)'), `${tag}: print is light while the screen theme is dark (${c.paper}, ${c.fig})`);
+      check(c.fig === 'rgb(252, 251, 247)' && (c.paper === null || c.paper === 'rgb(252, 251, 247)'), `${tag}: print is light while the screen theme is dark (${c.paper}, ${c.fig})`);
       await ctx.close();
     }
   }
@@ -234,7 +234,7 @@ try {
     });
     check(chrome.length === 0, `${name}: printed masthead and buttons are dark ink on white without background graphics${chrome.length ? ' ' + chrome.slice(0, 3).join('; ') : ''}`);
     const ink = await page.evaluate(() => [getComputedStyle(document.body).color, getComputedStyle(document.body).backgroundColor]);
-    check(ink[0] === 'rgb(28, 35, 33)', `${name}: dark text for print while the screen theme is dark (${ink[0]})`);
+    check(ink[0] === 'rgb(32, 36, 33)', `${name}: dark text for print while the screen theme is dark (${ink[0]})`);
     await ctx.close();
   }
 } finally {

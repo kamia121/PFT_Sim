@@ -1,5 +1,5 @@
 /* Quiz page. Colors come from src/styles/tokens.css only; shared components (card, table.data, tabs, demo, fig-*) come from styles.css. */
-.masthead .navlink{font-size:.95rem;font-weight:400;margin-left:auto;margin-right:12px;text-decoration:underline}
+.masthead .navlink{margin-left:auto;margin-right:0}
 .masthead{flex-wrap:wrap}
 
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
@@ -7,18 +7,18 @@
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:12px 16px;margin:0 0 12px}
 .formgrid label.field{min-width:0}
 .formgrid input[type=text],.formgrid input[type=number],.formgrid select,.formgrid textarea,.wide{width:100%}
-textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:6px 8px;width:100%;min-height:6rem}
-textarea.code,input.code{font-family:"Source Code Pro",ui-monospace,Consolas,monospace;font-size:.82rem;overflow-wrap:anywhere}
-fieldset.group{border:1px solid var(--border);border-radius:6px;margin:0 0 12px;padding:8px 12px}
+textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:0;padding:6px 8px;width:100%;min-height:6rem}
+textarea.code,input.code{font-family:"IBM Plex Mono","Source Code Pro",ui-monospace,Consolas,monospace;font-size:.82rem;overflow-wrap:anywhere}
+fieldset.group{border:1px solid var(--border);border-radius:0;margin:0 0 12px;padding:8px 12px}
 fieldset.group legend{font-weight:600;font-size:.92rem;padding:0 4px}
 fieldset.group label{display:inline-flex;gap:6px;align-items:flex-start;margin:2px 14px 2px 0}
 .error{color:var(--flag);font-weight:600}
 .status-line{margin:4px 0 10px}
 
 /* questions */
-.qitem{border:1px solid var(--border);border-radius:6px;margin:0 0 12px;padding:8px 12px;min-width:0}
+.qitem{border:1px solid var(--border);border-radius:0;margin:0 0 12px;padding:8px 12px;min-width:0}
 .qitem legend{font-weight:600;padding:0 4px;max-width:100%}
-.qnum{display:inline-block;min-width:1.6em;text-align:center;border:1px solid var(--border);border-radius:4px;margin-right:6px;font-size:.85rem}
+.qnum{display:inline-block;min-width:1.6em;text-align:center;border:1px solid var(--border);border-radius:0;margin-right:6px;font-family:"IBM Plex Mono","Source Code Pro",ui-monospace,monospace;font-size:.82rem}
 .qopts label{display:flex;gap:8px;align-items:flex-start;padding:5px 2px;cursor:pointer;overflow-wrap:anywhere}
 .qopts label input{margin-top:.28em;flex:none}
 .qitem.locked .qopts label{cursor:default}
@@ -33,14 +33,14 @@ fieldset.group label{display:inline-flex;gap:6px;align-items:flex-start;margin:2
 .notes li{margin:.15em 0}
 
 /* exam chrome */
-.examBar{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.examBar{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--ink);border-radius:0;padding:8px 12px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .timer{font-variant-numeric:tabular-nums;font-weight:600}
 .timer.low{color:var(--flag)}
 .casenav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
-.casenav button{min-width:2.4em;padding:4px 8px;font:inherit;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text);cursor:pointer}
+.casenav button{min-width:2.4em;padding:4px 8px;font:inherit;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text);cursor:pointer}
 .casenav button[aria-current="true"]{border-color:var(--accent-bar);box-shadow:inset 0 -3px 0 var(--accent-bar);font-weight:600}
-.casenav button.done{color:var(--link)}
-.confirm{border:1px solid var(--flag);border-radius:6px;padding:8px 12px;margin:0 0 12px}
+.casenav button.done{color:var(--trace-vol)}
+.confirm{border:1px solid var(--flag);border-radius:0;padding:8px 12px;margin:0 0 12px}
 .codebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .codebox input{flex:1 1 16rem;min-width:0}
 .bigscore{font-size:1.5rem;font-weight:600;margin:.2em 0}

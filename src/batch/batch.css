@@ -1,6 +1,6 @@
 /* Batch page (batch.html): the selection form and the case list. The printed reports use src/report-page/page.css. */
 .bt-main > h1, .bt-main > .warn, .bt-controls, #bt-result { max-width: 70rem; margin-left: auto; margin-right: auto; }
-.bt-group { border: 1px solid var(--border); border-radius: 6px; margin: 0 0 12px; padding: 8px 12px 10px; background: var(--surface); }
+.bt-group { border: 1px solid var(--border); border-top: 2px solid var(--ink); border-radius: 0; margin: 0 0 12px; padding: 8px 12px 10px; background: var(--surface); }
 .bt-group legend { font-weight: 600; padding: 0 4px; }
 .bt-help { margin: 0 0 8px; font-size: .88rem; max-width: 60rem; }
 .bt-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 2px 16px; }
@@ -31,4 +31,3 @@
   .bt-settings input[type=number], .bt-settings select { width: 100%; }
   .bt-list { font-size: .85rem; }
 }
-.masthead .navlink { font-size: .95rem; font-weight: 400; margin-left: auto; margin-right: 12px; text-decoration: underline; }

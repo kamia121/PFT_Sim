@@ -25,31 +25,31 @@
 export const PALETTES = {
   dark: {
     id: 'dark', label: 'Dark panel',
-    background: '#0A1311', grid: '#16251F', axis: '#7E918B', text: '#D5E2DE',
-    measured: '#5FD0BD', predicted: '#8FA19B', lln: '#A9BCF2', rejected: '#6A7572', second: '#E8B962', third: '#A9BCF2', mark: '#7E918B',
+    background: '#111412', grid: '#1E2420', axis: '#8E9389', text: '#ECE9E1',
+    measured: '#74B0E4', predicted: '#9FA39A', lln: '#E08A74', rejected: '#666B63', second: '#EB9B52', third: '#6FB59E', mark: '#8E9389',
     zBand: { severe: '#B5432F', moderate: '#C27A2C', mild: '#B79D2F', ok: '#3E7F63' }, zBandAlpha: 1,
-    zStar: { fill: '#D5E2DE', halo: '#0A1311' },
+    zStar: { fill: '#ECE9E1', halo: '#111412' },
   },
   white: {
     id: 'white', label: 'White panel',
-    background: '#FFFFFF', grid: '#E6E9E8', axis: '#56615E', text: '#1C2321',
-    measured: '#2F6E66', predicted: '#6B7774', lln: '#0E2B73', rejected: '#9AA3A0', second: '#9A6B12', third: '#0E2B73', mark: '#56615E',
+    background: '#FFFFFF', grid: '#E9E6DD', axis: '#525650', text: '#202421',
+    measured: '#174D82', predicted: '#686C65', lln: '#A34332', rejected: '#9A9890', second: '#9A6B12', third: '#286653', mark: '#525650',
     zBand: { severe: '#C8553D', moderate: '#E8A04C', mild: '#F2D95C', ok: '#CFE8CC' }, zBandAlpha: 1,
-    zStar: { fill: '#1C2321', halo: '#FFFFFF' },
+    zStar: { fill: '#202421', halo: '#FFFFFF' },
   },
   'transparent-dark-ink': {
     id: 'transparent-dark-ink', label: 'Transparent, dark ink (for light slides)',
-    background: null, grid: '#D9DEDC', axis: '#56615E', text: '#1C2321',
-    measured: '#2F6E66', predicted: '#6B7774', lln: '#0E2B73', rejected: '#9AA3A0', second: '#9A6B12', third: '#0E2B73', mark: '#56615E',
+    background: null, grid: '#D3D0C6', axis: '#525650', text: '#202421',
+    measured: '#174D82', predicted: '#686C65', lln: '#A34332', rejected: '#9A9890', second: '#9A6B12', third: '#286653', mark: '#525650',
     zBand: { severe: '#D0543A', moderate: '#E59A33', mild: '#E8CB4A', ok: '#7DBF8E' }, zBandAlpha: 0.75,
-    zStar: { fill: '#1C2321', halo: '#FFFFFF' },
+    zStar: { fill: '#202421', halo: '#FFFFFF' },
   },
   'transparent-light-ink': {
     id: 'transparent-light-ink', label: 'Transparent, light ink (for dark slides)',
-    background: null, grid: '#3A4744', axis: '#B7C4C0', text: '#E4E9E7',
-    measured: '#5FD0BD', predicted: '#B7C4C0', lln: '#A9BCF2', rejected: '#8A9693', second: '#E8B962', third: '#A9BCF2', mark: '#B7C4C0',
+    background: null, grid: '#323732', axis: '#B5B9B0', text: '#EBE8E0',
+    measured: '#74B0E4', predicted: '#B5B9B0', lln: '#E08A74', rejected: '#8C8F87', second: '#EB9B52', third: '#6FB59E', mark: '#B5B9B0',
     zBand: { severe: '#D0543A', moderate: '#E59A33', mild: '#E8CB4A', ok: '#7DBF8E' }, zBandAlpha: 0.75,
-    zStar: { fill: '#E4E9E7', halo: '#0A1311' },
+    zStar: { fill: '#EBE8E0', halo: '#111412' },
   },
 };
 /**

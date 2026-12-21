@@ -109,10 +109,10 @@
 
 /* Screen-only controls */
 .pft-report .rpt-open { margin: 0 0 8px; font-size: 9.5pt; }
-.pft-report .rpt-open a { color: var(--paper-accent, #0e2b73); font-weight: 600; }
-.pft-report .rpt-copy { font: inherit; font-size: 8.5pt; padding: 1px 8px; border: 1px solid var(--rpt-rule); background: var(--rpt-paper); color: var(--rpt-ink); border-radius: 3px; cursor: pointer; }
+.pft-report .rpt-open a { color: var(--paper-accent, #174D82); font-weight: 600; }
+.pft-report .rpt-copy { font: inherit; font-size: 8.5pt; padding: 1px 8px; border: 1px solid var(--rpt-rule); background: var(--rpt-paper); color: var(--rpt-ink); border-radius: 0; cursor: pointer; }
 .pft-report .rpt-copy:hover { background: var(--rpt-shade); }
-.pft-report .rpt-copy:focus-visible { outline: 2px solid var(--paper-accent, #0e2b73); outline-offset: 1px; }
+.pft-report .rpt-copy:focus-visible { outline: 2px solid var(--paper-accent, #174D82); outline-offset: 1px; }
 
 /* Narrow-window rules below apply to the practice-page preview and the saved file; the report page (.rp-page) scales its fixed pages instead. */
 /* A standalone saved file sits on a plain page */

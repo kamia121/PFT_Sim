@@ -89,7 +89,6 @@ test('the print rule restates every color token of the light theme', () => {
   const lightVars = new Map([...light.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   const printVars = new Map([...print.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
   for (const [k, v] of lightVars) {
-    if (k === '--mcw-green' || k === '--mcw-navy') continue;
     assert.equal(printVars.get(k), v, `print ${k}`);
   }
 });

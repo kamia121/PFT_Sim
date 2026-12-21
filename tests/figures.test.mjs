@@ -123,8 +123,8 @@ test('flow-volume: 2 L/s is drawn as long as 1 L, expiration is up, and the plot
     assert.ok(L.x0 + L.plotW <= w && L.y0 + L.plotH <= h);
     // The same relation read from the markup: grid-line spacing for 1 L and for 2 L/s.
     const svg = FIGURES['flow-volume'].render(data, { palette: PALETTES.dark, width: w, height: h });
-    const vlines = [...svg.matchAll(/<line x1="([\d.]+)" y1="[\d.]+" x2="\1" y2="[\d.]+" stroke="#16251F"/g)].map((m) => Number(m[1]));
-    const hlines = [...svg.matchAll(/<line x1="[\d.]+" y1="([\d.]+)" x2="[\d.]+" y2="\1" stroke="#16251F"/g)].map((m) => Number(m[1]));
+    const vlines = [...svg.matchAll(new RegExp(`<line x1="([\\d.]+)" y1="[\\d.]+" x2="\\1" y2="[\\d.]+" stroke="${PALETTES.dark.grid}"`, 'g'))].map((m) => Number(m[1]));
+    const hlines = [...svg.matchAll(new RegExp(`<line x1="[\\d.]+" y1="([\\d.]+)" x2="[\\d.]+" y2="\\1" stroke="${PALETTES.dark.grid}"`, 'g'))].map((m) => Number(m[1]));
     assert.ok(vlines.length >= 3 && hlines.length >= 3);
     const dx = vlines[1] - vlines[0], dy = Math.abs(hlines[1] - hlines[0]);
     // Gridlines are every 1 L and every 2 or 4 L/s, so the spacing in pixels is dx or 2 dx.
@@ -212,7 +212,7 @@ test('z-strip: FVC, FEV1 and FEV1/FVC always; TLC, DLCO, VA and KCO when present
   const off = { llnZ: -1.645, rows: [{ id: 'fev1', label: 'FEV1', z: -7.2, below: true, borderline: false, equation: 'GLI Global' }] };
   const offSvg = FIGURES['z-strip'].render(off, { palette: PALETTES.white });
   assert.match(offSvg, /off scale/);
-  assert.match(offSvg, /<polygon [^>]*fill="none" stroke="#2F6E66"/);
+  assert.match(offSvg, new RegExp(`<polygon [^>]*fill="none" stroke="${PALETTES.white.measured}"`));
   assertWellFormed(offSvg, 'z-strip off scale');
 });
 

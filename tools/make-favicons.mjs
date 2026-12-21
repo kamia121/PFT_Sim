@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 
 const DIR = 'assets/icons';
-const NAVY = '#0E2B73';
+const NAVY = '#174D82';
 const svg = fs.readFileSync(`${DIR}/favicon.svg`);
 const uri = `data:image/svg+xml;base64,${svg.toString('base64')}`;
 const browser = await chromium.launch({ executablePath: process.env.PFT_CHROMIUM || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined) });

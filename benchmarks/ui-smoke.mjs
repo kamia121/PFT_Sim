@@ -80,7 +80,7 @@ try {
     check((await page.locator('details.fig-dl').count()) === nFig, 'every figure has a Download SVG control');
     check((await page.locator('details.fig-dl button[data-act=download]').count()) === 4 * nFig, 'each control offers four SVG variants');
     const firstSvg = await page.locator('figure[data-figure=panel-spirometry] svg.fig').first().evaluate((el) => el.outerHTML);
-    check(!firstSvg.includes('#6A7572') && !/Not acceptable/.test(firstSvg), 'before checking, no maneuver is drawn as rejected');
+    check(!firstSvg.includes('#666B63') && !/Not acceptable/.test(firstSvg), 'before checking, no maneuver is drawn as rejected');
     const variantIds = ['transparent-dark-ink', 'transparent-light-ink', 'dark', 'white'];
     await page.locator('figure[data-figure=panel-spirometry] details.fig-dl summary').click();
     for (const pal of variantIds) {

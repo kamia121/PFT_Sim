@@ -48,7 +48,7 @@ function assertNoQualityLeak(html, ctx, where) {
   assert.doesNotMatch(html, /Grade [A-FU] requires/, `${where}: grade criteria in the page source`);
   assert.doesNotMatch(html, />\s*(?:not )?acceptable\s*<|>\s*(?:not )?usable\s*</, `${where}: an acceptability cell in the page source`);
   assert.doesNotMatch(html, /data-key|data-why|data-truth/, `${where}: key attribute in the page source`);
-  assert.ok(!html.includes('#6A7572'), `${where}: a maneuver drawn as rejected`);
+  assert.ok(!html.includes(PALETTES.dark.rejected), `${where}: a maneuver drawn as rejected`);
 }
 
 for (const [name, input] of Object.entries(CASES)) {

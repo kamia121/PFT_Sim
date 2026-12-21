@@ -92,7 +92,7 @@ test('z-strip: ULN line at +1.645 only through the two-sided indices (TLC, RV, R
   const svg = zStrip.render(data, { palette: PALETTES.white });
   assert.match(svg, /ULN \+1\.645/);
   // Vertical dotted lines in the lower-limit color: the LLN line plus the ULN segments (TLC through DLCO, then KCO after the break at VA).
-  const vert = [...svg.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="\1" y2="([\d.]+)" stroke="#0E2B73" stroke-width="1.8" stroke-dasharray="2 4"/g)];
+  const vert = [...svg.matchAll(new RegExp(`<line x1="([\\d.]+)" y1="([\\d.]+)" x2="\\1" y2="([\\d.]+)" stroke="${PALETTES.white.lln}" stroke-width="1.8" stroke-dasharray="2 4"`, 'g'))];
   const xs = [...new Set(vert.map((m) => m[1]))];
   assert.equal(xs.length, 2, 'two x positions: LLN and ULN');
   const uln = vert.filter((m) => m[1] === xs[1] || m[1] === xs[0]).map((m) => Number(m[1]));
@@ -113,7 +113,7 @@ test('z-strip: borderline wording kept, off-scale values hollow, text columns st
   assert.match(svg, /within limits, borderline/);
   assert.match(svg, /above ULN, borderline/);
   assert.match(svg, /below LLN \(off scale\)/);
-  assert.match(svg, /<polygon [^>]*fill="none" stroke="#E8B962"/, 'off-scale post value is a hollow star in the post color');
+  assert.match(svg, new RegExp(`<polygon [^>]*fill="none" stroke="${PALETTES.dark.second}"`), 'off-scale post value is a hollow star in the post color');
   for (const t of texts(svg)) {
     const w = t.s.length * t.size * 0.55;
     const x1 = t.anchor === 'end' ? t.x : t.anchor === 'middle' ? t.x + w / 2 : t.x + w;

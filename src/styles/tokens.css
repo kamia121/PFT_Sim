@@ -1,126 +1,160 @@
-/* All colours live here. MCW green and navy were sampled from the mcw.edu header and logo
-   (#2F6E66, #0E2B73). Swap these values if MCW Marketing supplies official codes. */
+/* Palette migrated from kamia121/pccmlab: warm archival chart paper, ink rules,
+   steel-blue/terracotta/forest scientific traces, and vermilion editorial accents. */
 :root {
-  --mcw-green: #2F6E66;
-  --mcw-navy: #0E2B73;
+  --paper: #F4F1E9;
+  --surface: #FCFBF7;
+  --grid-fine: #E9E6DD;
+  --rule: #D3D0C6;
+  --ink: #202421;
+  --muted: #686C65;
+  --trace-paw: #174D82;
+  --trace-flow: #A34332;
+  --trace-vol: #286653;
+  --accent: #D95426;
+  --on-accent: #FCFBF7;
 
-  --bg: #FAFAF8;
-  --surface: #FFFFFF;
-  --surface-2: #F1F3F2;
-  --border: #D9DEDC;
-  --text: #1C2321;
-  --text-muted: #56615E;
-  --header-bg: var(--mcw-navy);
-  --header-text: #FFFFFF;
-  --accent-bar: var(--mcw-green);
-  --link: #245A53;
+  --bg: var(--paper);
+  --surface-2: var(--grid-fine);
+  --border: var(--rule);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --header-bg: var(--paper);
+  --header-text: var(--ink);
+  --accent-bar: var(--accent);
+  --link: var(--trace-paw);
 
-  /* plot series: colour = which heart, dash = which relation */
-  --series-current: #2F6E66;   /* the ventricle you are changing */
-  --series-ref: #9AA3A0;       /* normal reference ventricle */
-  --series-snap: #0E2B73;      /* pinned snapshot */
-  --grid: #E6E9E8;
-  --axis: #56615E;
+  /* plot series: colour = which quantity or reference equation, dash = which relation */
+  --series-current: var(--trace-paw);
+  --series-ref: #8C8F87;
+  --series-snap: var(--trace-flow);
+  --grid: var(--grid-fine);
+  --axis: var(--muted);
 
-  --flag: #9A6B12;             /* outside reference range (text only, never a fill) */
+  --flag: var(--trace-flow);     /* outside reference range (text only, never a fill); >= 5.4:1 on paper/surface */
   /* z-score graphic (ATS 2017 sample): the one place where a color is a fill; see CLAUDE.md */
   --z-severe: #C8553D;
   --z-moderate: #E8A04C;
   --z-mild: #F2D95C;
   --z-ok: #CFE8CC;
-  --flag-bg: #FBF4E6;
-  --focus: #0E2B73;
+  --flag-bg: #F6E9E2;
+  --focus: var(--trace-paw);
   /* paper: the laboratory report sheets and the figures drawn on them (src/ui/palettes.js PAGE_PALETTE reads --fig-*) */
-  --paper-bg: #FFFFFF;
-  --paper-ink: #000000;
-  --paper-muted: #3D3D3D;
-  --paper-rule: #000000;
-  --paper-hair: #9A9A9A;
-  --paper-shade: #EFEFEF;
-  --paper-accent: #0E2B73;
-  --paper-flag: #A8321E;
-  --paper-mark: rgba(0, 0, 0, .06);
-  --fig-bg: #FFFFFF; --fig-grid: #E6E9E8; --fig-axis: #56615E; --fig-text: #1C2321;
-  --fig-measured: #2F6E66; --fig-predicted: #6B7774; --fig-lln: #0E2B73; --fig-rejected: #9AA3A0; --fig-second: #9A6B12; --fig-third: #0E2B73; --fig-mark: #56615E;
-  --fig-z-severe: #C8553D; --fig-z-moderate: #E8A04C; --fig-z-mild: #F2D95C; --fig-z-ok: #CFE8CC; --fig-star: #1C2321; --fig-halo: #FFFFFF;
+  --paper-bg: #FCFBF7;
+  --paper-ink: #202421;
+  --paper-muted: #525650;
+  --paper-rule: #202421;
+  --paper-hair: #9A9890;
+  --paper-shade: #ECE9E0;
+  --paper-accent: #174D82;
+  --paper-flag: #A34332;
+  --paper-mark: rgba(32, 36, 33, .06);
+  --fig-bg: #FCFBF7; --fig-grid: #E9E6DD; --fig-axis: #525650; --fig-text: #202421;
+  --fig-measured: #174D82; --fig-predicted: #686C65; --fig-lln: #A34332; --fig-rejected: #9A9890; --fig-second: #9A6B12; --fig-third: #286653; --fig-mark: #525650;
+  --fig-z-severe: #C8553D; --fig-z-moderate: #E8A04C; --fig-z-mild: #F2D95C; --fig-z-ok: #CFE8CC; --fig-star: #202421; --fig-halo: #FCFBF7;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111615;
-    --surface: #181E1D;
-    --surface-2: #1F2726;
-    --border: #2E3836;
-    --text: #E4E9E7;
-    --text-muted: #9BA7A4;
-    --header-bg: #0B1D4D;
-    --header-text: #EEF1F7;
-    --accent-bar: #3F8C82;
-    --link: #7CC2B8;
-    --series-current: #5FB3A7;
-    --series-ref: #6A7572;
-    --series-snap: #9DB2EC;
-    --grid: #252E2C;
-    --axis: #9BA7A4;
-    --flag: #E0B35F;
-    --flag-bg: #2A2416;
+    --paper: #141614;
+    --surface: #1B1E1B;
+    --grid-fine: #232724;
+    --rule: #323732;
+    --ink: #EBE8E0;
+    --muted: #9FA39A;
+    --trace-paw: #73A8DC;
+    --trace-flow: #DA8272;
+    --trace-vol: #6FB59E;
+    --accent: #ED7B52;
+    --on-accent: #141614;
+
+    --bg: var(--paper);
+    --surface-2: var(--grid-fine);
+    --border: var(--rule);
+    --text: var(--ink);
+    --text-muted: var(--muted);
+    --header-bg: var(--paper);
+    --header-text: var(--ink);
+    --accent-bar: var(--accent);
+    --link: #82B6E8;
+
+    --series-current: var(--trace-paw);
+    --series-ref: #6D7269;
+    --series-snap: var(--trace-flow);
+    --grid: #252A26;
+    --axis: var(--muted);
+
+    --flag: #E5A955;
+    --flag-bg: #2B2316;
     --z-severe: #B5432F;
     --z-moderate: #C27A2C;
     --z-mild: #B79D2F;
     --z-ok: #3E7F63;
-    --focus: #9DB2EC;
-    --paper-bg: #181E1D;
-    --paper-ink: #E4E9E7;
-    --paper-muted: #A9B5B2;
-    --paper-rule: #B9C5C1;
-    --paper-hair: #4A5754;
-    --paper-shade: #1F2726;
-    --paper-accent: #9DB2EC;
-    --paper-flag: #F0907A;
-    --paper-mark: rgba(255, 255, 255, .06);
-    --fig-bg: #0A1311; --fig-grid: #16251F; --fig-axis: #7E918B; --fig-text: #D5E2DE;
-    --fig-measured: #5FD0BD; --fig-predicted: #8FA19B; --fig-lln: #A9BCF2; --fig-rejected: #6A7572; --fig-second: #E8B962; --fig-third: #A9BCF2; --fig-mark: #7E918B;
-    --fig-z-severe: #B5432F; --fig-z-moderate: #C27A2C; --fig-z-mild: #B79D2F; --fig-z-ok: #3E7F63; --fig-star: #D5E2DE; --fig-halo: #0A1311;
+    --focus: var(--trace-paw);
+    --paper-bg: #1B1E1B;
+    --paper-ink: #EBE8E0;
+    --paper-muted: #9FA39A;
+    --paper-rule: #C2BFB6;
+    --paper-hair: #4A4E48;
+    --paper-shade: #232724;
+    --paper-accent: #73A8DC;
+    --paper-flag: #E08A74;
+    --paper-mark: rgba(235, 232, 224, .06);
+    --fig-bg: #111412; --fig-grid: #1E2420; --fig-axis: #8E9389; --fig-text: #ECE9E1;
+    --fig-measured: #74B0E4; --fig-predicted: #9FA39A; --fig-lln: #E08A74; --fig-rejected: #666B63; --fig-second: #EB9B52; --fig-third: #6FB59E; --fig-mark: #8E9389;
+    --fig-z-severe: #B5432F; --fig-z-moderate: #C27A2C; --fig-z-mild: #B79D2F; --fig-z-ok: #3E7F63; --fig-star: #ECE9E1; --fig-halo: #111412;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #111615;
-  --surface: #181E1D;
-  --surface-2: #1F2726;
-  --border: #2E3836;
-  --text: #E4E9E7;
-  --text-muted: #9BA7A4;
-  --header-bg: #0B1D4D;
-  --header-text: #EEF1F7;
-  --accent-bar: #3F8C82;
-  --link: #7CC2B8;
-  --series-current: #5FB3A7;
-  --series-ref: #6A7572;
-  --series-snap: #9DB2EC;
-  --grid: #252E2C;
-  --axis: #9BA7A4;
-  --flag: #E0B35F;
-  --flag-bg: #2A2416;
+  --paper: #141614;
+  --surface: #1B1E1B;
+  --grid-fine: #232724;
+  --rule: #323732;
+  --ink: #EBE8E0;
+  --muted: #9FA39A;
+  --trace-paw: #73A8DC;
+  --trace-flow: #DA8272;
+  --trace-vol: #6FB59E;
+  --accent: #ED7B52;
+  --on-accent: #141614;
+
+  --bg: var(--paper);
+  --surface-2: var(--grid-fine);
+  --border: var(--rule);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --header-bg: var(--paper);
+  --header-text: var(--ink);
+  --accent-bar: var(--accent);
+  --link: #82B6E8;
+
+  --series-current: var(--trace-paw);
+  --series-ref: #6D7269;
+  --series-snap: var(--trace-flow);
+  --grid: #252A26;
+  --axis: var(--muted);
+
+  --flag: #E5A955;
+  --flag-bg: #2B2316;
   --z-severe: #B5432F;
   --z-moderate: #C27A2C;
   --z-mild: #B79D2F;
   --z-ok: #3E7F63;
-  --focus: #9DB2EC;
-  --paper-bg: #181E1D;
-  --paper-ink: #E4E9E7;
-  --paper-muted: #A9B5B2;
-  --paper-rule: #B9C5C1;
-  --paper-hair: #4A5754;
-  --paper-shade: #1F2726;
-  --paper-accent: #9DB2EC;
-  --paper-flag: #F0907A;
-  --paper-mark: rgba(255, 255, 255, .06);
-  --fig-bg: #0A1311; --fig-grid: #16251F; --fig-axis: #7E918B; --fig-text: #D5E2DE;
-  --fig-measured: #5FD0BD; --fig-predicted: #8FA19B; --fig-lln: #A9BCF2; --fig-rejected: #6A7572; --fig-second: #E8B962; --fig-third: #A9BCF2; --fig-mark: #7E918B;
-  --fig-z-severe: #B5432F; --fig-z-moderate: #C27A2C; --fig-z-mild: #B79D2F; --fig-z-ok: #3E7F63; --fig-star: #D5E2DE; --fig-halo: #0A1311;
+  --focus: var(--trace-paw);
+  --paper-bg: #1B1E1B;
+  --paper-ink: #EBE8E0;
+  --paper-muted: #9FA39A;
+  --paper-rule: #C2BFB6;
+  --paper-hair: #4A4E48;
+  --paper-shade: #232724;
+  --paper-accent: #73A8DC;
+  --paper-flag: #E08A74;
+  --paper-mark: rgba(235, 232, 224, .06);
+  --fig-bg: #111412; --fig-grid: #1E2420; --fig-axis: #8E9389; --fig-text: #ECE9E1;
+  --fig-measured: #74B0E4; --fig-predicted: #9FA39A; --fig-lln: #E08A74; --fig-rejected: #666B63; --fig-second: #EB9B52; --fig-third: #6FB59E; --fig-mark: #8E9389;
+  --fig-z-severe: #B5432F; --fig-z-moderate: #C27A2C; --fig-z-mild: #B79D2F; --fig-z-ok: #3E7F63; --fig-star: #ECE9E1; --fig-halo: #111412;
   color-scheme: dark;
 }
 
@@ -128,62 +162,76 @@
    page, the quiz page or the Lab report). The tripled :root outranks both dark rules above. */
 @media print {
   :root:root:root {
-    --bg: #FAFAF8;
-    --surface: #FFFFFF;
-    --surface-2: #F1F3F2;
-    --border: #D9DEDC;
-    --text: #1C2321;
-    --text-muted: #56615E;
-    --header-bg: var(--mcw-navy);
-    --header-text: #FFFFFF;
-    --accent-bar: var(--mcw-green);
-    --link: #245A53;
-    --series-current: #2F6E66;
-    --series-ref: #9AA3A0;
-    --series-snap: #0E2B73;
-    --grid: #E6E9E8;
-    --axis: #56615E;
-    --flag: #9A6B12;
-    --flag-bg: #FBF4E6;
+    --paper: #F4F1E9;
+    --surface: #FCFBF7;
+    --grid-fine: #E9E6DD;
+    --rule: #D3D0C6;
+    --ink: #202421;
+    --muted: #686C65;
+    --trace-paw: #174D82;
+    --trace-flow: #A34332;
+    --trace-vol: #286653;
+    --accent: #D95426;
+    --on-accent: #FCFBF7;
+
+    --bg: var(--paper);
+    --surface-2: var(--grid-fine);
+    --border: var(--rule);
+    --text: var(--ink);
+    --text-muted: var(--muted);
+    --header-bg: var(--paper);
+    --header-text: var(--ink);
+    --accent-bar: var(--accent);
+    --link: var(--trace-paw);
+    --series-current: var(--trace-paw);
+    --series-ref: #8C8F87;
+    --series-snap: var(--trace-flow);
+    --grid: var(--grid-fine);
+    --axis: var(--muted);
+    --flag: var(--trace-flow);
     --z-severe: #C8553D;
     --z-moderate: #E8A04C;
     --z-mild: #F2D95C;
     --z-ok: #CFE8CC;
-    --focus: #0E2B73;
+    --flag-bg: #F6E9E2;
+    --focus: var(--trace-paw);
     /* paper: the laboratory report sheets and the figures drawn on them (src/ui/palettes.js PAGE_PALETTE reads --fig-*) */
-    --paper-bg: #FFFFFF;
-    --paper-ink: #000000;
-    --paper-muted: #3D3D3D;
-    --paper-rule: #000000;
-    --paper-hair: #9A9A9A;
-    --paper-shade: #EFEFEF;
-    --paper-accent: #0E2B73;
-    --paper-flag: #A8321E;
-    --paper-mark: rgba(0, 0, 0, .06);
-    --fig-bg: #FFFFFF; --fig-grid: #E6E9E8; --fig-axis: #56615E; --fig-text: #1C2321;
-    --fig-measured: #2F6E66; --fig-predicted: #6B7774; --fig-lln: #0E2B73; --fig-rejected: #9AA3A0; --fig-second: #9A6B12; --fig-third: #0E2B73; --fig-mark: #56615E;
-    --fig-z-severe: #C8553D; --fig-z-moderate: #E8A04C; --fig-z-mild: #F2D95C; --fig-z-ok: #CFE8CC; --fig-star: #1C2321; --fig-halo: #FFFFFF;
+    --paper-bg: #FCFBF7;
+    --paper-ink: #202421;
+    --paper-muted: #525650;
+    --paper-rule: #202421;
+    --paper-hair: #9A9890;
+    --paper-shade: #ECE9E0;
+    --paper-accent: #174D82;
+    --paper-flag: #A34332;
+    --paper-mark: rgba(32, 36, 33, .06);
+    --fig-bg: #FCFBF7; --fig-grid: #E9E6DD; --fig-axis: #525650; --fig-text: #202421;
+    --fig-measured: #174D82; --fig-predicted: #686C65; --fig-lln: #A34332; --fig-rejected: #9A9890; --fig-second: #9A6B12; --fig-third: #286653; --fig-mark: #525650;
+    --fig-z-severe: #C8553D; --fig-z-moderate: #E8A04C; --fig-z-mild: #F2D95C; --fig-z-ok: #CFE8CC; --fig-star: #202421; --fig-halo: #FCFBF7;
     color-scheme: light;
   }
 }
 
-/* Dark "monitor" panels used for PV loops, pressure traces and echo screens in both themes.
-   Traces are brighter tints of the MCW green and navy. */
+/* Dark warm-charcoal "monitor" panels used for flow-volume loops, volume-time traces and gas tracings
+   in both themes. Traces are lightened tints of the pccmlab palette. */
 :root {
-  --mon-bg: #0A1311;
-  --mon-grid: #16251F;
-  --mon-axis: #7E918B;
-  --mon-text: #D5E2DE;
-  --mon-current: #5FD0BD;
-  --mon-ref: #5E6D69;
-  --mon-snap: #A9BCF2;
-  --mon-flag: #E8B962;
+  --mon-bg: #111412;
+  --mon-panel: #181C19;
+  --mon-border: #2B312C;
+  --mon-grid: #1E2420;
+  --mon-axis: #8E9389;
+  --mon-text: #ECE9E1;
+  --mon-current: #74B0E4;
+  --mon-ref: #666B63;
+  --mon-snap: #E08A74;
+  --mon-flag: #EB9B52;
+  --mon-art: #6FB59E;
 }
 
 :root {
-  --ink:var(--text); --muted:var(--text-muted); --paper:var(--bg); --panel:var(--surface);
+  --panel:var(--surface);
   --a:var(--series-current); --b:var(--series-snap);
-  --open:#259880; --cyclic:#d99629; --over:#cf604e; --closed:#d4dedb;
-  font-family:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  --open:#286653; --cyclic:#d99629; --over:#A34332; --closed:#D3D0C6;
+  font-family:"IBM Plex Sans","Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--ink);background:var(--paper);font-size:17px;
 }

@@ -16,8 +16,8 @@
   --sheet-hair: var(--paper-hair, #9a9a9a);
   --sheet-paper: var(--paper-bg, #fff);
   --sheet-shade: var(--paper-shade, #efefef);
-  --sheet-rule: var(--paper-accent, #0E2B73);
-  --sheet-flag: var(--paper-flag, #A8321E);
+  --sheet-rule: var(--paper-accent, #174D82);
+  --sheet-flag: var(--paper-flag, #A34332);
 }
 .sheet-frame {
   position: relative;
@@ -98,7 +98,7 @@
 .sheet-interp-ref { font-style: italic; color: var(--sheet-muted); }
 
 /* The interpretation statement, once released: a flowing section after the summary sheet (src/sheets/summary.js, interpretationSectionHtml). */
-.sheet-interp-full { font-family: "Source Sans 3", "Segoe UI", Arial, Helvetica, sans-serif; color: var(--sheet-ink, #000); background: var(--sheet-paper, #fff); border: 1.4px solid var(--paper-accent, #0E2B73); padding: 6px 10px 8px; margin: 0 auto 14px; max-width: 816px; }
+.sheet-interp-full { font-family: "Source Sans 3", "Segoe UI", Arial, Helvetica, sans-serif; color: var(--sheet-ink, #000); background: var(--sheet-paper, #fff); border: 1.4px solid var(--paper-accent, #174D82); padding: 6px 10px 8px; margin: 0 auto 14px; max-width: 816px; }
 .sheet-interp-full .sheet-statement p { margin: 0 0 6px; font-size: 10pt; line-height: 1.35; }
 .sheet-interp-full .sheet-simnotes h3 { font-size: 8.5pt; margin: 6px 0 2px; }
 .sheet-interp-full .sheet-simnotes ul { margin: 0; padding-left: 16px; font-size: 8.5pt; color: var(--sheet-muted, #3d3d3d); }
@@ -162,7 +162,7 @@
 
 /* Comments or the reference note that did not fit the fixed summary sheet at the smallest legible size (summary.js, fitSheetContent). */
 .sheet-cont-ref { list-style: none; margin-left: -1.4em; font-style: italic; color: var(--sheet-muted, #3d3d3d); }
-.sheet-continuation { font-family: "Source Sans 3", "Segoe UI", Arial, Helvetica, sans-serif; color: var(--rpt-ink, #000); background: var(--rpt-paper, #fff); border: 1.4px solid var(--paper-accent, #0E2B73); padding: 8px 12px; margin: 0 auto 14px; max-width: 816px; font-size: 9pt; }
+.sheet-continuation { font-family: "Source Sans 3", "Segoe UI", Arial, Helvetica, sans-serif; color: var(--rpt-ink, #000); background: var(--rpt-paper, #fff); border: 1.4px solid var(--paper-accent, #174D82); padding: 8px 12px; margin: 0 auto 14px; max-width: 816px; font-size: 9pt; }
 .sheet-continuation h2 { font-size: 9pt; margin: 6px 0 3px; text-transform: uppercase; letter-spacing: .04em; }
 .sheet-continuation ul { margin: 0; padding-left: 16px; }
 @media print {

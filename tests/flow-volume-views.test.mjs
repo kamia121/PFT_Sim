@@ -85,7 +85,7 @@ test('volume-time: the default shows the best maneuver of each set; all numbers 
   const axisTitle = y(/y="([\d.]+)"[^>]*>Time \(s\)/);
   assert.ok(y(/y="([\d.]+)"[^>]*>Volume change in the last 1 s/) > axisTitle && y(/y="([\d.]+)"[^>]*>Back-extrapolated volume/) > axisTitle);
   // The plot's lowest y (the axis) is above both notes.
-  const plotBottom = Math.max(...[...svg.matchAll(/<line x1="[\d.]+" y1="([\d.]+)" x2="[\d.]+" y2="\1" stroke="#56615E" stroke-width="1.2"/g)].map((m) => Number(m[1])));
+  const plotBottom = Math.max(...[...svg.matchAll(new RegExp(`<line x1="[\\d.]+" y1="([\\d.]+)" x2="[\\d.]+" y2="\\1" stroke="${pal.axis}" stroke-width="1.2"`, 'g'))].map((m) => Number(m[1])));
   assert.ok(plotBottom < axisTitle);
   assert.ok(!/<circle/.test(svg));
 });

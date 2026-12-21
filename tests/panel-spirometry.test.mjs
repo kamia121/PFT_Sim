@@ -184,15 +184,15 @@ test('volume-time: starts 1 s before time zero at volume 0, a short tick at t = 
     const vt = svg.slice(svg.indexOf('<g data-subplot="volume-time"'));
     assert.ok(!/<circle/.test(svg), 'no filled dots');
     // The record starts 1 s before time zero: the dashed time-zero line is one second (the distance to the t = 1 s tick) from the first point.
-    const zero = Number(/<line x1="([\d.]+)" y1="[\d.]+" x2="\1" y2="[\d.]+" stroke="#7E918B" stroke-width="1" stroke-dasharray="4 4"/.exec(vt)[1]);
-    const tickX = Number(/<line x1="([\d.]+)" y1="[\d.]+" x2="\1" y2="[\d.]+" stroke="#5FD0BD" stroke-width="1.8"/.exec(vt)[1]);
+    const zero = Number(new RegExp(`<line x1="([\\d.]+)" y1="[\\d.]+" x2="\\1" y2="[\\d.]+" stroke="${PALETTES.dark.mark}" stroke-width="1" stroke-dasharray="4 4"`).exec(vt)[1]);
+    const tickX = Number(new RegExp(`<line x1="([\\d.]+)" y1="[\\d.]+" x2="\\1" y2="[\\d.]+" stroke="${PALETTES.dark.measured}" stroke-width="1.8"`).exec(vt)[1]);
     // First measured path in the sub-plot: flat at volume 0 up to the start of the blow (no pre-test wave).
-    const first = [...vt.matchAll(/<path d="(M[^"]+)" fill="none" stroke="#5FD0BD"/g)][0]?.[1];
+    const first = [...vt.matchAll(new RegExp(`<path d="(M[^"]+)" fill="none" stroke="${PALETTES.dark.measured}"`, 'g'))][0]?.[1];
     const pts = [...first.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
     assert.equal(pts[0][1], pts[1][1], 'baseline segment is flat');
     assert.ok(Math.abs((zero - pts[0][0]) - (tickX - zero)) < 0.6, `record starts ${(zero - pts[0][0]) / (tickX - zero)} s before time zero`);
     // FEV1 tick: a 12 px vertical line in the series color.
-    assert.ok(/<line x1="([\d.]+)" y1="[\d.]+" x2="\1" y2="[\d.]+" stroke="#5FD0BD" stroke-width="1.8"\/>/.test(vt), 'tick');
+    assert.ok(new RegExp(`<line x1="([\\d.]+)" y1="[\\d.]+" x2="\\1" y2="[\\d.]+" stroke="${PALETTES.dark.measured}" stroke-width="1.8"/>`).test(vt), 'tick');
     assert.ok(!/>FEV1 [\d.]/.test(vt) && !/drop/i.test(vt));
     assert.ok(/Volume change in the last 1 s/.test(svg) && /Back-extrapolated volume/.test(svg));
     // The notes lie below the plot: their y is larger than that of the time axis title.

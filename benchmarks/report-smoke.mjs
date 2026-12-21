@@ -187,12 +187,12 @@ try {
     check(/^\.\/\?c=/.test(back), `link back to the practice page for the same case (${back.slice(0, 30)}...)`);
     // The paper follows the screen theme (dark paper on a dark screen) and is white in print whatever the screen theme is.
     const paperOf = () => page.locator('.rp-page').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    check((await paperOf()) === 'rgb(255, 255, 255)', 'paper is white in the light theme');
+    check((await paperOf()) === 'rgb(252, 251, 247)', 'paper is light in the light theme');
     await page.click('#theme-toggle');
-    check((await paperOf()) === 'rgb(24, 30, 29)', 'paper is dark in the dark theme');
+    check((await paperOf()) === 'rgb(27, 30, 27)', 'paper is dark in the dark theme');
     if (shotDir) await page.screenshot({ path: `${shotDir}/theme-dark.png`, fullPage: false });
     await page.emulateMedia({ media: 'print' });
-    check((await paperOf()) === 'rgb(255, 255, 255)', 'paper is white in print while the screen theme is dark');
+    check((await paperOf()) === 'rgb(252, 251, 247)', 'paper is light in print while the screen theme is dark');
     await page.emulateMedia({ media: 'screen' });
     await page.click('#theme-toggle');
     await page.emulateMedia({ media: 'print' });
