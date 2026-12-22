@@ -91,3 +91,6 @@
   #case[data-ws] .ws-ctx-table tbody th { text-align: left; white-space: normal; }
   #case[data-ws] .ws-ctx-table td.flag { color: var(--sheet-flag, var(--flag)); font-weight: 700; }
 }
+
+/* The excerpts repeat cells of the report sheet, so they keep the report face; in the wider interface face they overflow a phone. */
+.ws-ctx { font-family: "Source Sans 3", "Segoe UI", Arial, Helvetica, sans-serif; }

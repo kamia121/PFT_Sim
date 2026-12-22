@@ -42,3 +42,6 @@
   .dt-id > div { flex: 1 1 40%; }
   .dt-id dd { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Page 2 is a report sheet: it keeps the report face of page 1, narrower than the interface face, so its tables do not wrap. */
+.dt-sheet { font-family: "Source Sans 3", "Segoe UI", Arial, Helvetica, sans-serif; }

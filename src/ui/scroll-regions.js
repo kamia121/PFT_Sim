@@ -54,6 +54,8 @@ export function watchScrollRegions() {
   window.addEventListener('resize', run);
   // A web font that arrives after the first layout can change which boxes overflow.
   document.fonts?.ready?.then(run);
+  // `ready` can settle before a face that is first used later (another weight, another subset) has loaded.
+  document.fonts?.addEventListener?.('loadingdone', run);
   run();
-  return () => { mo.disconnect(); window.removeEventListener('resize', run); cancelAnimationFrame(pending); };
+  return () => { mo.disconnect(); window.removeEventListener('resize', run); document.fonts?.removeEventListener?.('loadingdone', run); cancelAnimationFrame(pending); };
 }
