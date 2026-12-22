@@ -134,7 +134,7 @@ fieldset.inline.eq-select legend{padding:0;margin-right:8px;float:left}
    which would leave light text near-invisible on paper. The chrome prints as dark ink on white; the toggle has no use on paper. */
 @media print {
   .masthead{background:none;color:#000;border-bottom:1.5px solid #000}
-  .masthead a,.wordmark{color:#000}
+  .masthead a,.masthead .navlink,.wordmark{color:#000}
   .theme-button{display:none}
   button.primary,button.secondary,.linkbutton{background:none;color:#000;border-color:#000}
 }

@@ -15,6 +15,7 @@ import { loadSheetModules } from './modules.js';
 import { fitPages, scalePages } from './fit.js';
 import { fitSheetContent } from '../sheets/summary.js';
 import { PAGE_PALETTE } from '../ui/palettes.js';
+import { reportFontsReady } from '../ui/report-fonts.js';
 
 const $ = (sel) => document.querySelector(sel);
 const state = { link: null, caseData: null, resolve: null, zInline: null, sheets: {}, equation: 'GLIglobal', copy: 'student', flags: 'lln', qualityChallenge: false, stage: 1, review: 'basic', confirmed: false };
@@ -72,7 +73,7 @@ async function render() {
   const out = assembleReport({ palette: PAGE_PALETTE, caseData: state.caseData, resolve: state.resolve, equation: state.equation, copy: state.copy, zInline: state.zInline, flags: state.flags, qualityChallenge: state.qualityChallenge, stage: state.stage, sheets: state.sheets });
   stage.innerHTML = out.html;
   document.title = out.title;
-  try { await document.fonts?.ready; } catch { /* fonts are a refinement */ }
+  await reportFontsReady();
   window.__rpFit = fitPages(stage);
   try { fitSheetContent(stage); } catch { /* the sheet stays at its laid-out size */ }
   scalePages(stage);

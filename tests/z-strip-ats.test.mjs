@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import zStrip, { atsPanels, zBandColor, Z_SEVERITY, TWO_SIDED } from '../src/ui/figures/z-strip.js';
-import { PALETTES, PALETTE_IDS } from '../src/ui/palettes.js';
+import { PALETTES, PALETTE_IDS, PAGE_PALETTE } from '../src/ui/palettes.js';
 import { LLN_Z } from '../src/interpret/interpret.js';
 import { assertWellFormed, assertSelfContained } from './helpers/svg.mjs';
 import { makeModel, resolveReference } from './report-helpers.mjs';
@@ -115,6 +115,16 @@ test('ats style: gradient stops at -4.0, -2.5 and the LLN with the palette color
     assert.equal(svg.includes('fill-opacity'), PALETTES[pid].zBandAlpha < 1, `${pid}: transparent palettes use semi-transparent bands`);
   }
   assert.ok(PALETTES.white.zBandAlpha === 1 && PALETTES['transparent-dark-ink'].zBandAlpha < 1 && PALETTES['transparent-light-ink'].zBandAlpha < 1);
+});
+
+test('ats style: the page palette, whose colors are CSS variables, blends them in the browser and never writes an invalid color', () => {
+  const band = PAGE_PALETTE.zBand;
+  assert.equal(zBandColor(-5, band), band.severe);
+  assert.equal(zBandColor(-3.25, band), `color-mix(in srgb, ${band.moderate} 50%, ${band.severe})`);
+  assert.match(zBandColor(-2, band), /^color-mix\(in srgb, var\(--fig-z-mild\) [\d.]+%, var\(--fig-z-moderate\)\)$/);
+  const svg = zStrip.render(zStrip.dataFor(CASES.withPost), { palette: PAGE_PALETTE, style: 'ats' });
+  assert.doesNotMatch(svg, /NaN|NAN/);
+  for (const [, fill] of svg.matchAll(/<path [^>]*fill="([^"]*)"/g)) assert.match(fill, /^(var\(--[\w-]+\)|color-mix\(in srgb, var\(--[\w-]+\) [\d.]+%, var\(--[\w-]+\)\)|#[0-9A-F]{6}|none)$/i);
 });
 
 test('contrast: the star on every gradient stop, the label text on the page, in every palette', () => {

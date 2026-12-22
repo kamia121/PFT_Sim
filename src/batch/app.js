@@ -24,6 +24,7 @@ import { ISSUE_GROUPS, ISSUE_LABELS } from './labels.js';
 import { batchFiles, caseToken, linksFor, stackedDocs, EQUATION_LABELS } from './export.js';
 import { makeZip } from './zip.js';
 import { getScenario } from '../scenarios/library.js';
+import { reportFontsReady } from '../ui/report-fonts.js';
 
 const $ = (sel) => document.querySelector(sel);
 const state = { datasets: null, resolve: null, cases: [], equation: 'GLIglobal', sheets: null, zInline: null, fitSheetContent: null };
@@ -189,7 +190,7 @@ async function printAll(copy) {
     if (!state.fitSheetContent) { try { state.fitSheetContent = (await import('../sheets/summary.js')).fitSheetContent; } catch { state.fitSheetContent = () => {}; } }
     stage.innerHTML = stackedDocs(state.cases.map((c) => assembleReport({ palette: PAGE_PALETTE, caseData: c.caseData, resolve: state.resolve, equation: state.equation, copy, zInline: state.zInline, sheets: state.sheets }).html));
     stage.hidden = false;
-    try { await document.fonts?.ready; } catch { /* fonts are a refinement */ }
+    await reportFontsReady();
     fitPages(stage);
     try { state.fitSheetContent(stage); } catch { /* the sheet stays at its laid-out size */ }
     scalePages(stage);

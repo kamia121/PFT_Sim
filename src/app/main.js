@@ -21,6 +21,7 @@ import { buildFeedback, addToTally } from './feedback.js';
 import { renderPractice, detailsBodyHtml, detailsAreaHtml } from './practice-view.js';
 import { pageRulesCss } from '../report-page/pages.js';
 import { watchScrollRegions, markScrollRegions } from '../ui/scroll-regions.js';
+import { reportFontsReady } from '../ui/report-fonts.js';
 watchScrollRegions();
 
 const $ = (sel) => document.querySelector(sel);
@@ -417,7 +418,7 @@ function renderReportView() {
   if (sheets && state.fitContent) {
     state.fitContent($('#report-root'));
     // The first fit can precede the web font; the sheet is fitted again once fonts are ready.
-    document.fonts?.ready?.then(() => { if (!$('#panel-report').hidden) state.fitContent($('#report-root')); });
+    reportFontsReady().then(() => { if (!$('#panel-report').hidden) state.fitContent($('#report-root')); });
   }
   $('#report-eq').value = state.spirometryEquation;
   $('#report-interp').disabled = !revealed;

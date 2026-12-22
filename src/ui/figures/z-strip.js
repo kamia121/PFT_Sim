@@ -153,7 +153,16 @@ export const Z_SEVERITY = { severe: -4.0, moderate: -2.5 };
 
 const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const rgbToHex = (c) => `#${c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
-const mix = (a, b, t) => { const A = hexToRgb(a), B = hexToRgb(b); return rgbToHex(A.map((v, i) => v + (B[i] - v) * t)); };
+/**
+ * Blend of two colors. The page palette names its colors as CSS variables, which have no value here, so the browser blends those
+ * (color-mix, in sRGB like the arithmetic below); the export palettes are hex and are blended to a hex color, which stays portable.
+ */
+const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c);
+const mix = (a, b, t) => {
+  if (!isHex(a) || !isHex(b)) return `color-mix(in srgb, ${b} ${Math.round(Math.min(1, Math.max(0, t)) * 1000) / 10}%, ${a})`;
+  const A = hexToRgb(a), B = hexToRgb(b);
+  return rgbToHex(A.map((v, i) => v + (B[i] - v) * t));
+};
 
 /**
  * Color of the gradient at a z-score: the severe color up to -4.0, a blend to the moderate color at -2.5, a blend to the mild
