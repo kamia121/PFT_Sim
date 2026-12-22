@@ -4,6 +4,8 @@
  * its columns can be reached with the arrow keys and are announced as scrollable instead of being cut off without notice.
  * Boxes that fit are left alone, and a box that stops overflowing loses the attributes this module added.
  */
+import { reportFontsReady } from './report-fonts.js';
+
 const SELECTOR = '.scroll, .sheet-wrap, .rpt-block';
 /** Boxes that scroll up and down: the answer column of the interpretation workspace on a wide screen (src/app/workspace.css). */
 const Y_SELECTOR = '#case[data-ws] .sheet-live .sheet-interp';
@@ -53,7 +55,7 @@ export function watchScrollRegions() {
   mo.observe(document.body, { childList: true, subtree: true });
   window.addEventListener('resize', run);
   // A web font that arrives after the first layout can change which boxes overflow.
-  document.fonts?.ready?.then(run);
+  reportFontsReady().then(run);
   // `ready` can settle before a face that is first used later (another weight, another subset) has loaded.
   document.fonts?.addEventListener?.('loadingdone', run);
   run();
