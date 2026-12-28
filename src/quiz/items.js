@@ -28,15 +28,15 @@ export const ITEM_NAMES = {
 
 const STEMS = {
   pattern: ['Which pattern does this report show?', 'What is the physiological pattern on this report?', 'How should the pattern be classified?'],
-  loop: ['What does the contour of the flow-volume loop show?', 'Which limb of the flow-volume loop, if either, is flattened?'],
-  severity: ['What is the severity of airflow obstruction, graded from the FEV₁ z-score?', 'Grade the obstruction by the FEV₁ z-score.'],
-  gradeFev1: ['What is the quality grade of the FEV₁?', 'Which grade does the FEV₁ earn from the maneuver set?'],
-  gradeFvc: ['What is the quality grade of the FVC?', 'Which grade does the FVC earn from the maneuver set?'],
-  bronchodilator: ['Is the bronchodilator response significant under the 2022 rule?', 'Under the 2022 criterion, how is the bronchodilator response classified?'],
+  loop: ['What does the contour of the flow-volume loop show?', 'Which limb or limbs of the flow-volume loop, if any, are flattened?'],
+  severity: ['What is the severity of airflow obstruction, graded by the FEV₁ z-score?', 'Grade the obstruction by the FEV₁ z-score.'],
+  gradeFev1: ['What is the quality grade of the FEV₁?', 'What quality grade does the FEV₁ receive from the maneuver set?'],
+  gradeFvc: ['What is the quality grade of the FVC?', 'What quality grade does the FVC receive from the maneuver set?'],
+  bronchodilator: ['Is the bronchodilator response significant under the 2022 criterion?', 'Under the 2022 criterion, how is the bronchodilator response classified?'],
   dlco: ['How is the hemoglobin-adjusted diffusing capacity classified?', 'What does the hemoglobin-adjusted DLCO show?'],
   dlcoNoHb: ['No hemoglobin was available, so the DLCO is not adjusted. How is the diffusing capacity classified?', 'How is the unadjusted diffusing capacity classified, given that no hemoglobin was available?'],
   limitations: ['Which statements limit or qualify this interpretation? Select all that apply.'],
-  final: ['Which final interpretation is most appropriate?', 'Which summary statement best states the interpretation?'],
+  final: ['Which final interpretation is most appropriate?', 'Which summary best states the interpretation?'],
   sensitivity: ['Which reference equation or input assumption most affects this result?'],
 };
 
@@ -49,7 +49,7 @@ const LABELS = {
     mixed: ['Mixed obstruction and restriction', 'Combined obstructive and restrictive pattern'],
   },
   bronchodilator: { significant: ['Significant', 'Significant response'], 'not-significant': ['Not significant', 'No significant response'] },
-  dlco: { reduced: ['Reduced', 'Below the lower limit'], raised: ['Raised', 'Above the upper limit'] },
+  dlco: { reduced: ['Reduced', 'Below the lower limit of normal'], raised: ['Raised', 'Above the upper limit of normal'] },
 };
 
 const GRADE_ORDER = ['A', 'B', 'C', 'D', 'E'];
@@ -66,7 +66,7 @@ function categorical(prep, qid, seed) {
   const q = QUESTIONS.find((x) => x.id === qid);
   const scored = scoreAnswers({}, prep.a.key, prep.b.key).find((s) => s.id === qid);
   let options = q.options.map(([id, label]) => ({ id, label: lbl(qid, id, label, seed) }));
-  if (qid === 'pattern') options = options.concat([{ id: 'indeterminate', label: 'Pattern not classifiable from the available measurements and references' }]);
+  if (qid === 'pattern') options = options.concat([{ id: 'indeterminate', label: 'Pattern not classifiable from the available measurements and reference equations' }]);
   if (qid === 'bronchodilator' || qid === 'dlco') options = options.filter((o) => o.id !== 'not-done' && (o.id !== 'unavailable' || scored.expected === 'unavailable'));
   return {
     id: qid, skill: SKILL_OF[qid], type: 'single', ordered: qid === 'severity' || qid === 'gradeFev1' || qid === 'gradeFvc',
@@ -150,14 +150,14 @@ function limitationsItem(prep, seed) {
 export const FLAW_TEXT = {
   'wrong-severity': 'States a severity band that the FEV₁ z-score does not support.',
   'wrong-pattern': 'Asserts a pattern that the values do not show.',
-  'restriction-without-tlc': 'Asserts restriction or mixed disease without a measured TLC, which defines restriction.',
-  'ignores-quality': 'Calls the session adequate although a quality grade is D or poorer.',
-  'ignores-equation-change': 'States that the classification is the same under both reference equations although it changes between them.',
-  'wrong-bronchodilator-rule': 'Reports the result of the earlier criterion under the 2022 criterion although the two criteria disagree.',
-  'reads-percent-predicted-as-normal-range': 'Classifies by percent of predicted against a fixed 80% line instead of the lower limit of normal.',
+  'restriction-without-tlc': 'Asserts a restrictive or mixed pattern without a measured TLC, which is required to confirm restriction.',
+  'ignores-quality': 'Calls the session adequate although a quality grade is D, E, U or F.',
+  'ignores-equation-change': 'States that the classification is the same under both reference equations when it differs between them.',
+  'wrong-bronchodilator-rule': 'Applies the result of the earlier criterion as the 2022 criterion result even though the two criteria disagree.',
+  'reads-percent-predicted-as-normal-range': 'Classifies by percent predicted using a fixed 80% threshold instead of the lower limit of normal.',
   'dlco-unadjusted-for-hb': 'Classifies the DLCO without the hemoglobin adjustment.',
-  'wrong-loop-site': 'Reads the wrong limb of the flow-volume loop as flattened, or reads no plateau where one repeats.',
-  'over-diagnoses': 'Names or excludes a disease, which lung function alone cannot establish.',
+  'wrong-loop-site': 'Misidentifies which limb or limbs of the flow-volume loop are flattened, or fails to recognize a reproducible plateau.',
+  'over-diagnoses': 'Names or excludes a disease, which lung function testing alone cannot establish or exclude.',
 };
 
 /**

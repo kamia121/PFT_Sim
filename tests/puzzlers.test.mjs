@@ -120,7 +120,7 @@ test('the normal-FEV1 severity question is unscored until the 2024 reply is inde
   const q = c.stages.find((s) => s.question.id === 'grade').question;
   assert.deepEqual(q.claims, ['severity.obstruction-normal-fev1-grade']);
   assert.match(q.why, /not scored/);
-  assert.match(q.why, /defines no band/);
+  assert.match(q.why, /defines no severity band/);
 });
 
 test('titles and intros shown before an answer do not state a stage-1 answer', () => {

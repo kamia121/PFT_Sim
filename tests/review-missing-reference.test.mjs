@@ -21,7 +21,7 @@ for (const v of [2,3,4,5]) test(`v${v}: measured DLCO outside its reference rang
  assert.ok(item.options.some(o=>o.id===item.key.correct)); assert.ok(!item.options.some(o=>o.id==='not-done'));
  assert.match(item.stem,/reference is unavailable/);
  const html=feedbackHtml(item,prep,scoreItem(item,item.key.correct));
- assert.match(html,/measured DLCO is preserved/);assert.match(html,/Repeating an acceptable measurement does not resolve reference applicability/);
+ assert.match(html,/measured DLCO is retained/);assert.match(html,/Repeating an acceptable measurement does not resolve unavailable reference values/);
  assert.doesNotMatch(html,/DLCO is not reportable|Review the maneuver criteria and repeat testing/);
  const model=buildReportModel(prep.caseData,prep.a,{resolve:resolveReference});
  const row=allTables(model).find(t=>t.id==='dlco').rows.find(r=>r.id==='dlco');
@@ -34,9 +34,9 @@ test('absent acquisition and pending acquisition retain distinct DLCO feedback f
  const item=items.find(i=>i.id==='dlco');
  assert.equal(prep.caseData.report.dlcoQuality.status,'unavailable');
  const html=feedbackHtml(item,prep,scoreItem(item,item.key.correct));
- assert.match(html,/unavailable acquisition session/);assert.doesNotMatch(html,/reference is unavailable for this patient/);
+ assert.match(html,/unavailable test session/);assert.doesNotMatch(html,/reference value is unavailable for this patient/);
  const pending=structuredClone(prep);pending.caseData.report.dlcoQuality.status='pending';
- assert.match(feedbackHtml(item,pending,scoreItem(item,item.key.correct)),/pending or unavailable acquisition session/);
+ assert.match(feedbackHtml(item,pending,scoreItem(item,item.key.correct)),/incomplete or unavailable test session/);
  const notDone=structuredClone(prep);notDone.caseData.report.dlco=null;delete notDone.caseData.report.dlcoQuality;
  assert.match(feedbackHtml(item,notDone,scoreItem(item,item.key.correct)),/DLCO was not performed/);
 });
@@ -51,10 +51,10 @@ for(const v of [2,3,4,5]) test(`v${v}: unavailable ratio cannot establish normal
   assert.ok(Number.isFinite(a.measures.fev1.z));assert.ok(Number.isFinite(a.measures.tlc.z));assert.ok(a.dlco);
   const prep={caseData:c,a,b,cmp,equation:'GLIglobal'},items=buildItems(prep,makeCtx({resolve}));
   const item=items.find(i=>i.id==='pattern');assert.ok(item.options.some(o=>o.id===item.key.correct));
-  const html=feedbackHtml(item,prep,scoreItem(item,item.key.correct));assert.match(html,/required reference is unavailable/);assert.doesNotMatch(html,/No maneuver was usable/);
+  const html=feedbackHtml(item,prep,scoreItem(item,item.key.correct));assert.match(html,/required reference value is unavailable/);assert.doesNotMatch(html,/No maneuver was usable/);
   const narrative=composeNarrative({caseData:c,interp:a,cmp}).finalStatement;
   assert.match(narrative,/required reference is unavailable/);assert.doesNotMatch(narrative,/no usable FEV1|no reportable FEV1/i);
   assert.match(conciseText(conciseSummary({caseData:c,interp:a})),/reference unavailable/);
-  const fallback=renderClaims(claimsFrom(prep));assert.match(fallback,/required reference is unavailable/);assert.doesNotMatch(fallback,/No usable maneuver was recorded/);
+  const fallback=renderClaims(claimsFrom(prep));assert.match(fallback,/required reference limits are unavailable/);assert.doesNotMatch(fallback,/No usable maneuver was recorded/);
  }
 });

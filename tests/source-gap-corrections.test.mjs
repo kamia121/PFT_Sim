@@ -103,7 +103,7 @@ test('older patients preserve measured volumes but receive no invented reference
   assert.match(conciseText(conciseSummary({caseData:c,interp})),/outside the supported reference range/);
   const cmp={labelChanges:[],patternChanged:false};
   const fallback=renderClaims(claimsFrom({a:interp,cmp,caseData:c}));
-  assert.match(fallback,/outside their reference range/); assert.doesNotMatch(fallback,/DLCO.*within.*reference|reported TLC is not below/);
+  assert.match(fallback,/outside the age range of their reference equations/); assert.doesNotMatch(fallback,/DLCO.*within.*reference|reported TLC is not below/);
   assert.match(JSON.stringify(model),/age-outside-range/);
 });
 

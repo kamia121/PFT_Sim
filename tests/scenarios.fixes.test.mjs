@@ -292,9 +292,10 @@ test('every fault id the generator can emit has readable wording in all three ta
 
 test('smaller overstatements are corrected in the scenario text', () => {
   const caveat = (id) => SCENARIOS.flatMap((s) => s.caveats).find((c) => c.id === id)?.text ?? assert.fail(`no caveat ${id}`);
-  // Slow start: the direction of the FEV1 error is not fixed.
+  // Slow start: the ATS/ERS 2019 statement says that a large BEV usually results in an erroneously high FEV1, and Table 7 rejects both variables.
   const slow = caveat('slow-start-bev-fev1-unusable');
-  assert.ok(!/inflate|hides? obstruction/.test(slow) && /no fixed direction/.test(slow));
+  assert.match(slow, /neither the FEV1 nor the FVC is acceptable or usable/);
+  assert.match(slow, /usually makes the FEV1 erroneously high/);
   assert.equal(SCENARIOS.flatMap((s) => s.caveats).some((c) => c.id === 'slow-start-bev-hides-obstruction'), false);
   // Anxiety: technique and disease are not exclusive.
   const anx = caveat('anxiety-variable-effort');

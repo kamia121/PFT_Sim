@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F4F1E9">
-  <meta name="description" content="Generate a batch of up to ten simulated pulmonary function reports of chosen patterns and test issues, and download or print them together. Educational use only.">
+  <meta name="description" content="Generate a batch of up to ten simulated pulmonary function reports with selected patterns and test issues, and download or print them together. Educational use only.">
   <link rel="icon" href="./assets/icons/favicon.ico" sizes="32x32">
   <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
@@ -27,11 +27,11 @@
   <p class="warn"><strong>Educational use only.</strong> Cases are simulated and uncalibrated. This page does not provide patient-treatment recommendations and must not be used for clinical decisions.</p>
   <form id="bt-form" class="bt-controls no-print" novalidate>
     <fieldset class="bt-group"><legend>Case types</legend>
-      <p class="muted bt-help">A pattern type is accepted only when the interpretation key gives that pattern under the chosen spirometry equation. PRISm and obstruction with a low FVC are defined without lung volumes and are drawn as spirometry-only studies; nonspecific, restriction and mixed need a measured TLC and are drawn with the full panel.</p>
+      <p class="muted bt-help">A case is accepted only when the interpretation key assigns the selected pattern under the chosen spirometry reference equations. PRISm and obstruction with a low FVC are defined from spirometry alone and are generated as spirometry-only studies; nonspecific, restrictive, and mixed patterns require a measured TLC and are generated with the full panel.</p>
       <div id="bt-types" class="bt-checks"></div>
     </fieldset>
     <fieldset class="bt-group"><legend>Issues (technologist notes)</legend>
-      <p class="muted bt-help">Each case carries one of the selected issues, and every selected issue appears once before any repeats. An issue is placed only on a case to which it applies. With no issue selected, the cases carry only the further notes chosen below.</p>
+      <p class="muted bt-help">Each case includes one of the selected issues, and every selected issue appears once before any is repeated. An issue is assigned only to a case to which it applies. When no issue is selected, cases include only the additional notes chosen below.</p>
       <p class="bt-issue-tools"><button type="button" class="secondary" id="bt-issues-none">Clear issues</button> <span id="bt-issue-count" class="muted"></span></p>
       <div id="bt-issues"></div>
     </fieldset>
@@ -40,7 +40,7 @@
       <label class="field">Spirometry reference<select id="bt-eq"><option value="GLIglobal">GLI Global 2022</option><option value="GLI2012">GLI-2012</option></select></label>
       <label class="field">Test quality<select id="bt-technique"><option value="varies">Varies</option><option value="good">Good</option><option value="fair">Fair</option><option value="poor">Poor</option></select></label>
       <label class="field">Severity<select id="bt-severity"><option value="varies">Varies</option><option value="1">Mild</option><option value="2">Moderate</option><option value="3">Severe</option></select></label>
-      <label class="field">Further random notes<select id="bt-extra"><option value="0">None</option><option value="1">One</option><option value="2">Two</option></select></label>
+      <label class="field">Additional random notes<select id="bt-extra"><option value="0">None</option><option value="1">One</option><option value="2">Two</option></select></label>
       <label class="field">Batch seed<input type="number" id="bt-seed" min="0" max="4294967295" step="1"></label>
       <button type="button" class="primary" id="bt-generate">Generate cases</button>
     </div>

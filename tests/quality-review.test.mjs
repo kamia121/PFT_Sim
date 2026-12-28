@@ -454,5 +454,5 @@ test('basic stage 2 note locks only the study answer; an unanswered study item s
 test('the quiz states its scope', async () => {
   const fs = await import('node:fs');
   const html = fs.readFileSync(new URL('../quiz.html', import.meta.url), 'utf8');
-  assert.match(html, /id="quiz-scope"[^>]*>Scope: the quiz asks the FEV₁ and FVC quality grades as items of their own\./);
+  assert.match(html, /id="quiz-scope"[^>]*>Scope: the quiz asks for the FEV₁ and FVC quality grades as separate items\./);
 });

@@ -403,3 +403,11 @@ Gemini reviewed the wording of the method page and the result explanations. Edit
 ### Limits
 
 The mix and degree of central lesions, the PIF fraction, the ceilings and the archetype PEF exponents have no published source here. Mucus, tidal flow limitation and lesions that change with posture or effort are not simulated. Raised airway resistance in central lesions is a teaching value.
+
+### Wording review with Gemini (2026-12-28)
+
+Gemini (`gemini-4-neon-high`, through the `agy` command line tool) read the learner-facing text of 14 files at commit d8f564d and made 419 suggestions. Each was judged before use, about 310 were taken, some of them reworded, and no measured value, key or case changed. The frozen version 5 cases were compared field by field with the earlier text, and only scenario text differed.
+
+The review exposed statements that were wrong or that contradicted another page. A wrong-answer option said that a slow start makes the FVC unusable, which is true under Table 7 of the 2019 standard, and it was replaced. The slow-start text now names both variables and follows the 2019 statement that a large back-extrapolated volume usually makes the FEV1 erroneously high, where it had said that the error has no fixed direction. In the simulation a slow start raises the back-extrapolated volume and lowers the peak flow, but it does not raise the FEV1 (median difference from fault-free maneuvers of the same session 0.9%, 84 maneuvers); this is a limit of the model. The hemoglobin text now says that the reference is adjusted, as the report prints it, and no longer says that the formula is unchecked (item 6b). The grade range is given as A to E, U or F. A volume response reflects reduced air trapping. A normal ratio shows no obstruction on spirometry and does not exclude it. The quiz no longer says that a patient above the age limit is referenced at the last covered age.
+
+Not taken: edits that would formalize the shorthand of the simulated technologist notes, which is meant to read like a laboratory's; edits that removed a statement that something is unverified; and the rewording of the reference-sex note, whose phrasing was settled earlier.

@@ -66,18 +66,18 @@ function studyItem(c, rt) {
   const pre = rt.truth.pre;
   const whichF = ['fev1', 'fvc'].filter((k) => pre[k] === 'F').map((k) => VAR[k]);
   const outcome = {
-    interpretable: 'Here every test that was performed meets the criteria on which its values rest, so the study can be interpreted as recorded.',
-    limited: `Here the study can be interpreted, with the limits that attach to ${joinList(limits)}${limits.includes('the bronchodilator comparison') ? ' (a short wait after the dose, or better effort after it than before, changes the measured response whatever the grades)' : ''}; values from tests that meet the criteria are not made unusable by them.`,
-    insufficient: `Here no usable maneuver yielded a ${joinList(whichF)}, so the baseline spirometry cannot be classified (the ratio and the pattern need both values) and the study cannot be interpreted as recorded; a diffusing capacity or lung volume that was acceptable is still a result of its own.`,
+    interpretable: 'Here, every test performed meets the technical criteria supporting its values, so the study can be interpreted as recorded.',
+    limited: `Here the study can be interpreted, with limitations that affect ${joinList(limits)}${limits.includes('the bronchodilator comparison') ? ' (an insufficient wait after the dose, or greater effort after the dose than before, alters the measured response regardless of the maneuver grades)' : ''}; values from tests that meet the criteria remain usable.`,
+    insufficient: `Here no maneuver yielded a usable ${joinList(whichF)}, so the baseline spirometry cannot be classified (the ratio and the pattern require both values) and the study cannot be interpreted as recorded; an acceptable diffusing capacity or lung volume test can still be interpreted on its own.`,
   }[key];
   return {
     id: 'studyInterpretable',
     stage: 1,
     title: 'Quality of the study',
-    prompt: 'Judge the study as a whole: can it be interpreted as recorded, can it be interpreted with limitations, or is it insufficient to interpret? A flawed maneuver limits the values that depend on it and leaves the others usable.',
+    prompt: 'Evaluate the study as a whole: can it be interpreted as recorded, can it be interpreted with limitations, or is it insufficient to interpret? A technical flaw limits only the values that depend on it and leaves independent measurements usable.',
     options: [['interpretable', 'Interpretable'], ['limited', 'Interpretable with limitations'], ['insufficient', 'Insufficient to interpret']],
     key,
-    why: `Each reported FEV₁ and FVC is the largest value of its own variable among the acceptable maneuvers or, when none is acceptable (grade U), among the usable ones, so a fault that spoils one variable, one maneuver or one optional test limits only what depends on it: a cough in the first second spoils the FEV₁ of that maneuver and not its FVC, and the FEV₁ and the FVC are graded separately. The study is insufficient only when the baseline FEV₁ or FVC cannot be reported (no usable maneuver, grade F), because the ratio and the pattern then cannot be assigned; a grade D, E or U on a reported value, or a performed test that does not meet its acceptability criteria, limits the interpretation without preventing it. ${outcome} The study grouping is the simulator's: adult spirometry uses ATS/ERS 2019 grades, while DLCO and FRC use the reduced simulator rubrics described in their feedback. These are not complete standards-based session quality assessments, and the statements do not set a cut point for study interpretability.`,
+    why: `Each reported FEV₁ and FVC is the largest value among the acceptable maneuvers or, when none is acceptable (grade U), among the usable ones. A fault that spoils one variable, one maneuver, or one optional test limits only what depends on it: a cough in the first second spoils that maneuver’s FEV₁ but not its FVC, and FEV₁ and FVC are graded separately. The study is insufficient only when the baseline FEV₁ or FVC cannot be reported (no usable maneuver, grade F), because the ratio and pattern cannot be assigned. A grade D, E, or U on a reported value, or a performed test that does not meet its acceptability criteria, limits interpretation without preventing it. ${outcome} The study grouping is the simulator's: adult spirometry uses ATS/ERS 2019 grades, while DLCO and FRC use the reduced simulator rubrics described in their feedback. These are not complete standards-based session quality assessments, and the statements do not set a cut point for study interpretability.`,
     needsDetails: true,
   };
 }
@@ -96,11 +96,11 @@ function acceptabilityItem(c, set) {
     id: set === 'pre' ? 'acceptableManeuversPre' : 'acceptableManeuversPost',
     stage: 1,
     title: `Acceptable maneuvers ${when}`,
-    prompt: `For each forced expiration recorded ${when}, mark whether its FEV₁ and whether its FVC meet the acceptability criteria of the ATS/ERS 2019 statement.`,
+    prompt: `For each forced expiration recorded ${when}, mark whether its FEV₁ and its FVC each meet the acceptability criteria of the ATS/ERS 2019 statement.`,
     options: YES_NO,
     rows,
     key,
-    why: `The FEV₁ is the volume exhaled in the first second, so interrupted flow in that interval (a cough, glottic closure, an air leak) spoils the FEV₁; the FVC is the volume of a complete expiration, so it needs an end-of-forced-expiration indicator (a plateau, an expiratory time of 15 s, or an FVC within ${S.eofeRepeatabilityOfLargestFvc.value.toFixed(3)} L of the largest FVC in the set), and a cough in the first second does not spoil it. Both variables need a back-extrapolated volume at or below the larger of 5% of the FVC and ${S.bevAbsoluteLiters.value.toFixed(3)} L (ATS/ERS 2019, Table 7). Table 7 includes equality for BEV and the 0.025 L plateau limit, while adjacent prose uses strict comparisons; this simulator follows the inclusive table convention. In this set, ${inSet('fev1')}; ${inSet('fvc')}.`,
+    why: `The FEV₁ is the volume exhaled in the first second, so a cough in that interval spoils the FEV₁ and not the FVC, whereas glottic closure in the first second or an air leak spoils both. The FVC is the volume of a complete expiration, so it also needs an end-of-forced-expiration indicator (a plateau, an expiratory time of at least 15 s, or an FVC within ${S.eofeRepeatabilityOfLargestFvc.value.toFixed(3)} L of the largest FVC in the set). Both variables require a back-extrapolated volume (BEV) at or below 5% of the FVC or ${S.bevAbsoluteLiters.value.toFixed(3)} L, whichever is greater (ATS/ERS 2019, Table 7). Table 7 includes equality for BEV and the 0.025 L plateau limit, while adjacent prose uses strict comparisons; this simulator follows the inclusive table convention. In this set, ${inSet('fev1')}; ${inSet('fvc')}.`,
     needsDetails: true,
   };
 }
@@ -113,11 +113,11 @@ function gradeRule(grade, V) {
   return {
     A: `Three or more acceptable maneuvers whose two largest ${V} values differ by ${f(g.A)} L or less give grade A.`,
     B: `Two acceptable maneuvers whose ${V} values differ by ${f(g.B)} L or less give grade B.`,
-    C: `Two or more acceptable maneuvers whose two largest ${V} values differ by more than ${f(g.B)} L and by ${f(g.C)} L or less give grade C.`,
-    D: `Two or more acceptable maneuvers whose two largest ${V} values differ by more than ${f(g.C)} L and by ${f(g.D)} L or less give grade D.`,
-    E: `A single acceptable maneuver, or two largest acceptable ${V} values that differ by more than ${f(g.D)} L, give grade E.`,
-    U: `No acceptable maneuver with at least one usable maneuver gives grade U, and the ${V} is taken from the best usable maneuver.`,
-    F: `No usable maneuver gives grade F.`,
+    C: `Two or more acceptable maneuvers whose two largest ${V} values differ by more than ${f(g.B)} L but no more than ${f(g.C)} L give grade C.`,
+    D: `Two or more acceptable maneuvers whose two largest ${V} values differ by more than ${f(g.C)} L but no more than ${f(g.D)} L give grade D.`,
+    E: `A single acceptable maneuver gives grade E, as do two or more acceptable maneuvers whose two largest ${V} values differ by more than ${f(g.D)} L.`,
+    U: `A set with no acceptable maneuver and at least one usable maneuver receives grade U, and the reported ${V} is the largest usable value.`,
+    F: `A set with no acceptable and no usable maneuver receives grade F.`,
   }[grade];
 }
 
@@ -134,10 +134,10 @@ function gradeItem(c, rt, set, key) {
     id: `grade${cap(set)}${cap(key)}`,
     stage: 1,
     title: `${V} quality grade ${when}`,
-    prompt: `Assign the ATS/ERS 2019 quality grade (A to F) to the ${V} of the set recorded ${when}.`,
+    prompt: `Assign the ATS/ERS 2019 quality grade (A to E, U or F) to the ${V} of the set recorded ${when}.`,
     options: GRADE_OPTIONS,
     key: grade,
-    why: `Agreement between independent maximal efforts is the check that a reported maximum is reproducible, so the grade follows from the number of acceptable maneuvers and from the difference between the two largest acceptable values (ATS/ERS 2019, Table 10). ${gradeRule(grade, V)} In this set, ${n === 0 ? `no maneuver is acceptable for the ${V}` : `${n} maneuver${n > 1 ? 's are' : ' is'} acceptable for the ${V}`}${spread !== null ? `, and the two largest acceptable values differ by ${spread.toFixed(3)} L` : ''}.`,
+    why: `Agreement between independent maximal efforts shows that a reported maximum is repeatable, so the grade depends on the number of acceptable maneuvers and on the difference between the two largest acceptable values (ATS/ERS 2019, Table 10). ${gradeRule(grade, V)} In this set, ${n === 0 ? `no maneuver is acceptable for the ${V}` : `${n} maneuver${n > 1 ? 's are' : ' is'} acceptable for the ${V}`}${spread !== null ? `, and the two largest acceptable values differ by ${spread.toFixed(3)} L` : ''}.`,
     needsDetails: stated !== grade,
   };
 }
@@ -156,7 +156,7 @@ function loopItem(c, rt) {
     key[set] = r.faults.length ? r.faults[0] : 'acceptable';
     alsoCorrect[set] = r.faults.slice(1);
     const n = c.spirometry[set].maneuvers.length;
-    notes.push(`The loop ${SET_ADVERB[set]} the bronchodilator is maneuver ${r.index + 1} of ${n}; ${r.faults.length ? `it is unacceptable (${r.faults.map((f) => FAULT_TEXT[f]).join('; ')})` : r.kind === 'best' ? 'it is acceptable and has the largest FEV₁ plus FVC among the acceptable maneuvers' : 'it is acceptable'}.`);
+    notes.push(`The loop ${SET_ADVERB[set]} the bronchodilator is maneuver ${r.index + 1} of ${n}; ${r.faults.length ? `it is unacceptable (${r.faults.map((f) => FAULT_TEXT[f]).join('; ')})` : r.kind === 'best' ? 'it is acceptable and has the largest sum of FEV₁ and FVC among the acceptable maneuvers' : 'it is acceptable'}.`);
   }
   if (!rows.length) return null;
   return {
@@ -168,7 +168,7 @@ function loopItem(c, rt) {
     rows,
     key,
     alsoCorrect,
-    why: `Flow in the first second follows the effort and the airway mechanics, so a cough appears as a notch on the expiratory limb, a hesitant start as a rounded, late peak, an abrupt end at nonzero flow as glottic closure or early termination, and an incomplete expiration as a volume-time curve without a plateau. ${notes.join(' ')} A loop whose volume falls short of the tabulated FVC is not thereby flawed: the tabulated FEV₁ and FVC are the largest values among the acceptable maneuvers (among the usable ones when none is acceptable), usually from different maneuvers.`,
+    why: `Flow in the first second reflects effort and airway mechanics, whereas the tail of the curve reflects emptying to completion. On the curves, a cough appears as a notch on the expiratory limb, a hesitant start as a rounded, late peak, glottic closure or early termination as an abrupt end at nonzero flow, and an incomplete expiration as a volume-time curve without a plateau. ${notes.join(' ')} A loop whose volume falls short of the tabulated FVC is not necessarily flawed: the tabulated FEV₁ and FVC are the largest values among the acceptable maneuvers (or among the usable ones when none is acceptable) and may come from different maneuvers.`,
     needsDetails: false,
   };
 }
@@ -186,9 +186,9 @@ function bdItem(c, rt, interp, interpOther) {
   const otherBd = interpOther?.bd;
   const otherKey = otherBd ? { response: otherBd.rule2022.significant ? 'significant' : 'not-significant', interpretable } : undefined;
   const agreement = bd.rulesAgree
-    ? 'The earlier rule (a rise of at least 12% of baseline and at least 0.200 L) gives the same label for this case.'
+    ? 'The earlier rule (a rise of at least 12% of baseline and at least 0.200 L) gives the same classification for this case.'
     : `The earlier rule (a rise of at least 12% of baseline and at least 0.200 L) gives ${bd.rule2005.significant ? 'significant' : 'not significant'} for this case, so the two rules disagree.`;
-  const why = `An absolute change in FEV₁ or FVC is a larger fraction of a small baseline than of a large one, so a change in percent of baseline, which the earlier rule used, labels the same volume differently in patients of different size; the 2022 statement expresses the change as a percent of the predicted value, 100 × (post − pre) / predicted value, and calls a rise above 10% in either variable significant (Table 1 and Box 1 of the statement; the comparison is strict). The change column of the printout, Change (% predicted), is that quantity, computed from the unrounded values. For this case the 2022 rule gives ${response === 'significant' ? 'a significant' : 'a not significant'} response. ${agreement} Whether the post-bronchodilator set can be compared with the baseline is decided here by the quality of both sets: every FEV₁ and FVC grade must be A, B or C and no caveat on the wait after the dose or on a change in effort may apply. This threshold is a project choice and not a published criterion. ${interpretable === 'yes' ? 'Both sets meet it.' : poorGrades ? 'At least one grade is D, E, U or F.' : 'A caveat on the wait after the dose or on a change in effort applies.'}`;
+  const why = `An absolute change in FEV₁ or FVC is a larger fraction of a small baseline than of a large one, so expressing change as a percentage of baseline (as the earlier rule did) classifies the same volume change differently across patients with different baseline values. The 2022 statement expresses the change as a percentage of the predicted value, 100 × (post − pre) / predicted value, and defines a rise above 10% in either variable as significant (Table 1 and Box 1 of the statement; the comparison is strict). The change column of the printout, Change (% predicted), is that quantity, computed from the unrounded values. For this case the 2022 rule gives ${response === 'significant' ? 'a significant' : 'a nonsignificant'} response. ${agreement} Whether the post-bronchodilator set can be compared with baseline depends here on the quality of both sets: every FEV₁ and FVC grade must be A, B, or C, with no caveat regarding the post-dose waiting period or a change in effort. This threshold is a project choice and not a published criterion. ${interpretable === 'yes' ? 'Both sets meet it.' : poorGrades ? 'At least one grade is D, E, U or F.' : 'A caveat regarding the post-dose waiting period or a change in effort applies.'}`;
   return {
     id: 'bdInterpretable',
     stage: 1,
@@ -219,14 +219,14 @@ function statementItem(rt, qualityChallenge) {
     consistent: 'The statement agrees with the acceptability and the grades that follow from the maneuver list.',
     overstated: 'The statement describes the study as better than the maneuver list supports.',
     understated: 'The statement describes the study as worse than the maneuver list supports.',
-    'not-stated': 'The report carries no quality statement, so the quality of each set follows from the maneuver list alone.',
+    'not-stated': 'The report carries no quality statement, so the quality of each set must be judged from the maneuver list alone.',
   }[verdict];
   const mechanism = {
-    software: 'A grade computed by software from the flow-time data does not see a cough, glottic closure or an air leak, which leave the volumes intact but spoil the maneuver; which faults a given instrument detects is not verified, so this is a teaching model.',
-    pessimistic: 'A low peak flow in airflow obstruction or respiratory-muscle weakness reflects the disease and not the effort; effort is judged from the shape of the maneuvers and from the agreement between them.',
-    stale: 'Text carried forward from another study can name a test that was not performed at this visit, and a test that is not on the report has no quality to state.',
-    generic: 'A statement without grades cannot be checked against Table 10 of the 2019 statement and has to be compared with the maneuvers directly.',
-    optimistic: 'A favorable statement does not replace the acceptability and the agreement of the maneuvers themselves.',
+    software: 'A grade computed by software from the volumes and their repeatability can miss a cough, glottic closure or an air leak, each of which spoils the maneuver even when the volumes agree. Which faults a given instrument detects is not verified, so this is a teaching model.',
+    pessimistic: 'A low peak flow in airflow obstruction or respiratory-muscle weakness can reflect the disease rather than poor effort; effort is judged from the shape of the curves and the agreement between maneuvers.',
+    stale: 'Text carried forward from another study can name a test that was not performed at this visit, and a test absent from the report has no quality to report.',
+    generic: 'A statement without grades cannot be checked against Table 10 of the 2019 statement and must be compared directly with the maneuvers.',
+    optimistic: 'A favorable statement does not override the acceptability and repeatability of the maneuvers themselves.',
   }[rt.honesty] ?? '';
   const named = rt.stated.post && !rt.truth.post ? 'post-bronchodilator spirometry' : 'the single-breath DLCO test';
   const stalePart = rt.honesty === 'stale' ? `The statement gives the quality of ${named}, which was not performed.` : '';
@@ -237,7 +237,7 @@ function statementItem(rt, qualityChallenge) {
     stage: qualityChallenge ? 2 : 1,
     title: 'Technologist statement',
     prompt: qualityChallenge
-      ? 'Compare the technologist’s statement with the grades and the acceptability you assigned from the maneuvers.'
+      ? 'Compare the technologist’s statement with the maneuver acceptability and grades you assigned.'
       : 'Compare the technologist’s statement with the maneuvers on the detailed page.',
     options: VERDICT_OPTIONS,
     key: verdict,
@@ -252,10 +252,10 @@ function dlcoItem(rt, c) {
   if (c.dlcoTrace?.session) {
     const s = c.dlcoTrace.session;
     return { id: 'dlcoAcceptable', stage: 1, title: 'Diffusing-capacity session reporting', alwaysExplain: true,
-      prompt: 'Judge the retained replicates. Is DLCO repeatable from A maneuvers, reportable with qualification, or unavailable?',
-      options: [['acceptable', 'Repeatable A measurements'], ['qualified', 'Qualified report'], ['unavailable', 'No reportable DLCO']],
+      prompt: 'Evaluate the retained maneuvers. Is DLCO repeatable from grade A maneuvers, reportable with qualification, or unavailable?',
+      options: [['acceptable', 'Repeatable grade A measurements'], ['qualified', 'Qualified report'], ['unavailable', 'No reportable DLCO']],
       key: s.status === 'repeatable' ? 'acceptable' : s.status === 'qualified' ? 'qualified' : 'unavailable',
-      why: `Retained maneuvers: ${s.selectedIds.join(', ') || 'none'}. The 2017 standard prefers repeatable A-only results; after repeat testing, nonrepeatable/single A results take precedence over qualified B–D fallback. F-only testing yields no DLCO. The low-VI A alternative needs VA from another acceptable maneuver and cannot validate itself. ${s.warnings.join(' ')} Mixed failures without a specified interim row remain unclassified.`, needsDetails: true };
+      why: `Retained maneuvers: ${s.selectedIds.join(', ') || 'none'}. The 2017 standard prefers repeatable grade A maneuvers; if repeatability is not achieved after repeat testing, a single or nonrepeatable grade A result is reported with qualification in preference to grade B–D maneuvers. If only grade F maneuvers are obtained, no DLCO value is reported. A maneuver qualifying for grade A under the lower-VI criterion requires VA from another acceptable maneuver and cannot validate itself. ${s.warnings.join(' ')} Maneuvers whose mixed failures match no row of the interim grading table remain unclassified.`, needsDetails: true };
   }
   const t = rt.truth.dlco;
   if (!t) return null;
@@ -266,7 +266,7 @@ function dlcoItem(rt, c) {
     prompt: 'Decide whether the single-breath test meets the acceptability criteria.',
     options: ACCEPT,
     key: word(t),
-    why: `Single-breath DLCO measures the uptake of carbon monoxide from a known alveolar volume over the breath-hold, so the result is valid only when the inspired volume is near the vital capacity, the hold is of the required length, the alveolar sample is taken after the dead space has been washed out, and no leak, Valsalva or Mueller maneuver changes the intrathoracic pressure or the lung volume during the hold. The criteria are those coded in the simulator (ATS/ERS 2017 acceptability list; the grouping into letters is the simulator's own). ${t.acceptable ? 'This test meets them.' : `This test does not meet them: ${t.reasons.join('; ')}.`}`,
+    why: `Single-breath DLCO measures carbon monoxide uptake from the measured alveolar volume during the breath-hold. The result is valid only when the inspired volume is near vital capacity, the breath-hold has the required duration, the alveolar sample is collected after dead-space washout, no leak alters lung volume, and no Valsalva or Mueller maneuver alters intrathoracic pressure during the hold. The criteria are those coded in the simulator (ERS/ATS 2017 acceptability list; the grouping into letters is the simulator's own). ${t.acceptable ? 'This test meets them.' : `This test does not meet them: ${t.reasons.join('; ')}.`}`,
     needsDetails: rt.stated.dlco !== word(t),
   };
 }
@@ -277,20 +277,20 @@ function plethItem(c, rt) {
   if (c.pleth.session) {
     const s = c.pleth.session;
     return { id: 'plethAcceptable', stage: 1, title: 'Plethysmographic lung-volume reporting', alwaysExplain: true,
-      prompt: 'Judge the retained FRC and linked IC/SVC measurements together. Can complete TLC/RV be reported, and do the best quality criteria hold?',
+      prompt: 'Evaluate the retained FRC and linked IC/SVC measurements together. Can complete TLC/RV be reported, and are the best quality criteria met?',
       options: [['acceptable', 'Best criteria met (A/B)'], ['qualified', 'Qualified report (C/D/E/U)'], ['unavailable', 'Complete TLC/RV unavailable']],
       key: s.status !== 'reported' ? 'unavailable' : ['A', 'B'].includes(s.grades.overall) ? 'acceptable' : 'qualified',
-      why: `Reporting retains FRC trials ${s.selectedIds.join(', ') || 'none'}${s.status === 'reported' ? ' with eligible linked spirometry' : '; complete linked volumes are unavailable'}. FRC grade ${s.grades.frc ?? 'unassigned'}, SVC grade ${s.grades.svc ?? 'unknown'}, overall ${s.grades.overall ?? 'unassigned'}. ${s.repeatability.assessable ? `Retained FRC spread is ${(100 * s.repeatability.fraction).toFixed(2)}% of its mean.` : 'Repeatability cannot be assessed.'} When complete volumes are reportable, TLC is the mean of matched retained FRC+IC pairs; RV is TLC minus the largest eligible retained VC. ${s.warnings.join(' ')} These rules use the corrected 2023 Tables 3–4 and reporting section; synthetic waveform fault recognition remains a teaching model.`, needsDetails: true };
+      why: `Reporting retains FRC trials ${s.selectedIds.join(', ') || 'none'}${s.status === 'reported' ? ' with eligible linked spirometry' : '; complete linked volumes are unavailable'}. FRC grade ${s.grades.frc ?? 'unassigned'}, SVC grade ${s.grades.svc ?? 'unknown'}, overall ${s.grades.overall ?? 'unassigned'}. ${s.repeatability.assessable ? `The range of the retained FRC values is ${(100 * s.repeatability.fraction).toFixed(2)}% of their mean.` : 'Repeatability cannot be assessed.'} When complete volumes are reportable, TLC is the mean of matched retained FRC+IC pairs; RV is TLC minus the largest eligible retained VC. ${s.warnings.join(' ')} These rules use the corrected 2023 Tables 3–4 and reporting section; synthetic waveform fault recognition remains a teaching model.`, needsDetails: true };
   }
   return {
     id: 'plethAcceptable',
     alwaysExplain: true, // Model/reporting limitations matter even when the rubric answer is correct.
     stage: 1,
     title: 'Plethysmographic functional residual capacity',
-    prompt: 'Does an acceptable FRC subset qualify within 5% under the simulator rubric? Overall ATS/ERS quality cannot be established from these inputs.',
+    prompt: 'Does an acceptable FRC subset agree within 5% under the simulator rubric? Overall ERS/ATS quality cannot be established from these inputs.',
     options: [['acceptable', 'Subset qualifies (simulator rubric)'], ['not-acceptable', 'No qualifying acceptable subset']],
     key: word(t),
-    why: `The FRC-only simulator rubric checks whether a subset of at least two acceptable shutter closures agrees within 5% of its mean. ${t.acceptable ? `A qualifying subset gives rubric ${c.pleth.grade}.` : `No qualifying acceptable subset is identified: ${t.reasons.join('; ')}.`} The reported FRC currently averages ${c.pleth.frcBasis === 'acceptable' ? 'all acceptable trials, rather than selecting the qualifying subset' : c.pleth.frcBasis === 'usable' ? 'usable trials because no acceptable trial is available' : 'rejected trials because none is usable; this is a simulation placeholder'}${c.pleth.repeatability.spreadFraction !== null ? `; the displayed acceptable set spans ${(100 * c.pleth.repeatability.spreadFraction).toFixed(2)}% of its mean` : '; acceptable-set repeatability is not assessable'}. A qualifying subset does not establish that the displayed reporting set meets 5%. Retained linked SVC quality and full reporting selection are not implemented, so this answer does not certify overall ATS/ERS acceptability or repeatability.`,
+    why: `The FRC-only simulator rubric checks whether a subset of at least two acceptable shutter closures agrees within 5% of its mean. ${t.acceptable ? `A qualifying subset receives rubric grade ${c.pleth.grade}.` : `No qualifying acceptable subset is identified: ${t.reasons.join('; ')}.`} The reported FRC currently averages ${c.pleth.frcBasis === 'acceptable' ? 'all acceptable trials, rather than selecting the qualifying subset' : c.pleth.frcBasis === 'usable' ? 'usable trials because no acceptable trial is available' : 'rejected trials because none is usable; this is a simulation placeholder'}${c.pleth.repeatability.spreadFraction !== null ? `; the displayed acceptable set spans ${(100 * c.pleth.repeatability.spreadFraction).toFixed(2)}% of its mean` : '; repeatability of the acceptable set cannot be assessed'}. A qualifying subset does not establish that the displayed reporting set agrees within 5%. Retained linked SVC quality and the full reporting rules are not implemented, so this answer does not establish overall ERS/ATS acceptability or repeatability.`,
     needsDetails: rt.stated.pleth !== word(t),
   };
 }

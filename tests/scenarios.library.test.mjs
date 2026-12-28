@@ -49,7 +49,7 @@ test('the height scenarios state their purpose in the caveats and mark conversio
   const kyph = getScenario('height-kyphoscoliosis');
   assert.ok(kyph.caveats.some((c) => /understates skeletal height/.test(c.text) && /milder/.test(c.text)));
   assert.ok(getScenario('height-no-legs').caveats.some((c) => /ratio varies with sex, age and ancestry/.test(c.text)));
-  assert.ok(getScenario('height-old-chart').caveats.some((c) => /too tall/.test(c.text)));
+  assert.ok(getScenario('height-old-chart').caveats.some((c) => /too high/.test(c.text)));
 });
 
 test('non-contributory scenarios say "does not change the interpretation" and change no data', () => {
