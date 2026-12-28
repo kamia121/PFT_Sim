@@ -18,6 +18,7 @@
 import { createStream } from './prng.js';
 import { truncatedNormal } from './stats.js';
 import { createReference, GROUP_TO_GLI2012 } from '../reference/gli.js';
+import { pefReference, PEF_AGE_RANGE } from '../reference/nhanes3-pef.js';
 
 export const ANCHOR = { id: 'anchor-1', spirometry: 'GLIglobal', volumes: 'GLI2021vol', tlco: 'GLI2017tlco', group: 'White' };
 
@@ -35,6 +36,7 @@ const ARCHETYPE_NOTES = {
   'low-dlco': 'Isolated reduction in diffusing capacity with normal spirometry and volumes.',
   anemia: 'Low measured DLCO caused by anemia; normal after hemoglobin correction.',
   'obesity-low-erv': 'Obesity with low expiratory reserve volume and FRC, normal or mildly low TLC, and a DLCO that is not reduced.',
+  'central-airway': 'Obstruction of the central or upper airway in otherwise normal lungs, recognized from a flattened limb of the flow-volume loop.',
   'bd-discordant': 'Obstruction with a bronchodilator response that is discordant between FEV1 and FVC. Two variants: a volume response, and a post-bronchodilator technique artifact.',
 };
 export const archetypeNote = (a) => ARCHETYPE_NOTES[a];
@@ -56,6 +58,46 @@ export function hbFactor(hb, sex, age) {
 const bdObstructive = (sev) => ({ fev1: [[5.0, 4.5], [3.5, 3.5], [2.0, 2.5]][sev - 1], fvc: [4.5, 5.5], limits: [-6, 25] });
 const BD_ASTHMA_LIKE = { fev1: [8.0, 5.5], fvc: [6.0, 6.0], limits: [-6, 30] };
 const BD_NORMAL = { fev1: [3.2, 3.3], fvc: [-0.5, 3.1], limits: [-8, 12] };
+
+/**
+ * Peak flows and airway ceilings (generator version 6). Healthy PEF is the NHANES III value; in disease it follows FEV1 (percent of
+ * predicted) with an exponent below 1 in obstruction and parenchymal restriction, where the first part of the expiration is
+ * relatively preserved, and above 1 in chest-wall and muscle disease, where the effort that produces the peak is weak. The
+ * exponents, the scatter, the ratio of peak inspiratory to peak expiratory flow and the ceilings are simulator choices.
+ */
+const PEF_EXPONENT = { obstruction: 0.75, mixed: 0.75, 'bd-discordant': 0.75, 'restriction-parenchymal': 0.55, 'restriction-extraparenchymal': 1.2 };
+const PIF_OF_PEF = 0.62;
+/** The report prints the largest PEF of the set, which lies above the patient's average blow; this keeps the printed healthy value near 100% of predicted. */
+const BEST_OF_SET = 0.95;
+/** Ceilings as fractions of the unobstructed FEF50, by severity. */
+const CEILING = { exp: [[0.72, 0.85], [0.52, 0.66], [0.36, 0.48]], insp: [[0.6, 0.7], [0.42, 0.55], [0.28, 0.4]] };
+export const CENTRAL_VARIANTS = ['fixed', 'variable-extrathoracic', 'variable-intrathoracic'];
+
+function flowTruth(seed, d, { fvc, fev1, post, anchor }) {
+  const rng = createStream(seed, 'flow-v6');
+  const nPef = rng.normal(), nPif = rng.normal(), nRise = rng.normal(), uSite = rng.uniform(), uCeil = rng.uniform(), uRatio = rng.uniform(), uTransient = rng.uniform();
+  const predicted = pefReference({ age: Math.min(d.age, PEF_AGE_RANGE[1]), sex: d.sex, heightCm: d.heightCm }).predicted;
+  const x = PEF_EXPONENT[d.archetype] ?? 0.7;
+  const relative = fev1 / anchor('fev1').M;
+  const pef = BEST_OF_SET * predicted * Math.pow(relative, x) * Math.exp((d.archetype === 'normal' ? 0.11 : 0.12) * nPef);
+  const weak = d.archetype === 'restriction-extraparenchymal';
+  const pif = PIF_OF_PEF * predicted * Math.pow(Math.min(fvc / anchor('fvc').M, 1.2), weak ? 1.2 : 0.6) * Math.exp(0.12 * nPif);
+  const out = { pef, pif, rise: (weak ? 0.055 : 0.035) * Math.exp(0.12 * nRise), ceiling: null, site: null };
+  if (post) out.postPef = pef * Math.pow(post.fev1 / fev1, x);
+  if (d.archetype === 'central-airway') {
+    const lerp = ([lo, hi]) => lo + (hi - lo) * uCeil;
+    const site = CENTRAL_VARIANTS[Math.min(Math.floor(3 * uSite), 2)];
+    const e = lerp(CEILING.exp[d.severity - 1]);
+    out.site = site;
+    if (site !== 'variable-extrathoracic') out.rise = 0.07; // flow reaches a ceiling gradually
+    out.ceiling = {
+      exp: site === 'variable-extrathoracic' ? null : e,
+      insp: site === 'fixed' ? e * (0.92 + 0.16 * uRatio) : site === 'variable-extrathoracic' ? lerp(CEILING.insp[d.severity - 1]) : null,
+      transient: site === 'variable-intrathoracic' ? 0.2 + 0.4 * uTransient : 0,
+    };
+  }
+  return out;
+}
 
 /** Value at z that stays defined when 1 + L S z approaches zero (extreme negative z in skewed distributions). */
 function valueAt({ L, M, S }, z) {
@@ -205,6 +247,10 @@ export function generatePhysiology(seed, d, datasets) {
       lat.zRatio = tn(0.3, 0.8, -1, 2);
       break;
     }
+    case 'central-airway': {
+      clipNormal(); // the lungs are normal; the lesion acts on the maneuver (flowTruth)
+      break;
+    }
     case 'bd-discordant': {
       phenotype = 'airway-predominant';
       bd.variant = variantDraw < 0.6 ? 'volume' : 'artifact';
@@ -283,7 +329,7 @@ export function generatePhysiology(seed, d, datasets) {
   // Bronchodilator effect on the true values.
   const fev1Pred = anchor('fev1').M;
   let post = null;
-  if (['obstruction', 'mixed', 'bd-discordant', 'normal', 'nonspecific'].includes(d.archetype)) {
+  if (['obstruction', 'mixed', 'bd-discordant', 'normal', 'nonspecific', 'central-airway'].includes(d.archetype)) {
     let dFev1, dFvc, earlyStop = null;
     if (d.archetype === 'bd-discordant' && bd.variant === 'volume') {
       dFev1 = uni(0.02, 0.06) * fev1Pred;
@@ -303,6 +349,8 @@ export function generatePhysiology(seed, d, datasets) {
     post = { fvc: pf, fev1: Math.min(fev1 + dFev1, 0.985 * pf), earlyStop };
   }
 
+  const flowV6 = d.v >= 6 ? flowTruth(seed, d, { fvc, fev1, post, anchor }) : null;
+  if (flowV6?.site) phenotype = flowV6.site;
   return {
     anchor: ANCHOR,
     archetype: d.archetype,
@@ -314,6 +362,7 @@ export function generatePhysiology(seed, d, datasets) {
     tlc, rv, rvt, vc, fvc, fev1, ratio, erv, frc, ic,
     dlcoCorrected, va, kco,
     post,
+    ...(flowV6 ? { flow: flowV6 } : {}),
   };
 }
 

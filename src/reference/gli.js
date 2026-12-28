@@ -14,6 +14,8 @@
  * request the legacy clamp policy; those values are not valid patient reference outputs,
  */
 
+import { pefReference, PEF_AGE_RANGE } from './nhanes3-pef.js';
+
 export const Z_LIMIT = 1.645;
 
 /** Requisition group labels mapped to GLI-2012 ethnicity codes (1 Caucasian ... 5 other or mixed). */
@@ -27,6 +29,8 @@ export const GROUP_TO_GLI2012 = {
 
 const VOLUME_MEASURES = ['tlc', 'rv', 'vc', 'ic', 'erv', 'frc', 'rv_tlc'];
 const TLCO_MEASURES = ['dlco', 'kco', 'va'];
+/** Forced expiratory flows: FEF25-75 has a GLI-2012 equation and no GLI Global one; PEF has only NHANES III. Neither enters the interpretation key. */
+const FLOW_MEASURES = { fef2575: 'GLI2012fef', pef: 'NHANES3pef' };
 const SPIROMETRY_MEASURES = ['fev1', 'fvc', 'fev1_fvc'];
 
 /** Upper age limit stated by the equation's authors where it is below the last row of the workbook: GLI-2017 TLCO is published for ages 5 to 85 (the workbook runs to 90). */
@@ -58,7 +62,7 @@ export function lms(entry, equationId, { age, heightCm, ethnicityCode = 1 }) {
   const ss = interpolate(entry.splines, 's', age);
   const ls = interpolate(entry.splines, 'l', age);
   const lnAge = Math.log(age), lnHt = Math.log(heightCm);
-  if (equationId === 'GLI2012') {
+  if (equationId === 'GLI2012' || equationId === 'GLI2012fef') {
     const k = ethnicityCode - 2; // 2..5 map to the third..sixth coefficient; 1 is the reference group
     const aTerm = k >= 0 ? entry.a[3 + k] : 0;
     const pTerm = k >= 0 ? entry.p[2 + k] : 0;
@@ -84,12 +88,19 @@ export const zScore = ({ L, M, S }, x) => (L === 0 ? Math.log(x / M) / S : (Math
  */
 export function createReference(datasets, { rangePolicy = 'unavailable' } = {}) {
   if (!['unavailable', 'synthetic-anchor-clamp'].includes(rangePolicy)) throw new RangeError('Unknown reference range policy');
-  const familyFor = (measure) => (SPIROMETRY_MEASURES.includes(measure) ? 'spirometry' : VOLUME_MEASURES.includes(measure) ? 'GLI2021vol' : TLCO_MEASURES.includes(measure) ? 'GLI2017tlco' : null);
+  const familyFor = (measure) => (SPIROMETRY_MEASURES.includes(measure) ? 'spirometry' : VOLUME_MEASURES.includes(measure) ? 'GLI2021vol' : TLCO_MEASURES.includes(measure) ? 'GLI2017tlco' : FLOW_MEASURES[measure] ?? null);
+
+  function resolvePef(patient) {
+    const base = { measure: 'pef', equationId: 'NHANES3pef', matched: patient.group === 'White', fallbackReason: patient.group === 'White' ? null : 'caucasian-equation-applied', uln: null, z: null };
+    const r = pefReference(patient);
+    if (!r) return { ...base, available: false, fallbackReason: 'age-outside-range', ageRequested: patient.age, ageRange: PEF_AGE_RANGE, predicted: null, lln: null, percentPredicted: null };
+    return { ...base, available: true, ...r, percentPredicted: patient.measured === undefined ? null : (100 * patient.measured) / r.predicted };
+  }
 
   /**
    * Resolve a reference value for one measurement, falling back as a laboratory would when the
    * requested equation does not cover the measurement or the patient's group.
-   * @param {string} measure fev1, fvc, fev1_fvc, tlc, rv, vc, ic, erv, frc, rv_tlc, dlco, kco or va
+   * @param {string} measure fev1, fvc, fev1_fvc, tlc, rv, vc, ic, erv, frc, rv_tlc, dlco, kco, va, fef2575 or pef
    * @param {{ age: number, sex: 'M'|'F', heightCm: number, group: string, measured?: number }} patient
    * @param {'GLI2012'|'GLIglobal'} [spirometryFamily] equation requested for spirometry
    */
@@ -102,12 +113,16 @@ export function createReference(datasets, { rangePolicy = 'unavailable' } = {}) 
     let matched = true;
     let fallbackReason = null;
     if (family === 'spirometry' && !['GLI2012', 'GLIglobal'].includes(equationId)) throw new RangeError(`unknown spirometry equation: ${equationId}`);
-    if (family !== 'spirometry' && patient.group !== 'White') {
+    if (family === 'NHANES3pef') return resolvePef(patient);
+    const flow = family === 'GLI2012fef';
+    // GLI-2012 publishes FEF25-75 by group. Under the group-neutral GLI Global lens its composite 'Other or mixed' equation is used, and the row says so.
+    if (flow && spirometryFamily !== 'GLI2012') { matched = false; fallbackReason = 'no-gli-global-equation-composite-2012-used'; }
+    if (family !== 'spirometry' && !flow && patient.group !== 'White') {
       matched = false;
       fallbackReason = 'equation-derived-in-european-ancestry-only';
     }
-    const ethnicityCode = GROUP_TO_GLI2012[patient.group];
-    if (equationId === 'GLI2012' && ethnicityCode === undefined) throw new RangeError(`unknown group: ${patient.group}`);
+    const ethnicityCode = flow && spirometryFamily !== 'GLI2012' ? 5 : GROUP_TO_GLI2012[patient.group];
+    if ((flow || equationId === 'GLI2012') && ethnicityCode === undefined) throw new RangeError(`unknown group: ${patient.group}`);
     const entry = datasets[equationId].measures[measure][sex];
     const base = { measure, equationId, matched, fallbackReason };
     // Clinical interpretation fails closed; clamping is opt-in for synthetic construction only.

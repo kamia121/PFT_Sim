@@ -5,6 +5,7 @@
  */
 
 import { hbKnown } from './format.js';
+import { LOOP_CONTOURS } from '../interpret/loop.js';
 
 export const QUESTIONS = [
   { id: 'pattern', label: 'Pattern', options: [
@@ -16,6 +17,7 @@ export const QUESTIONS = [
     ['nonspecific', 'Preserved ratio, low FVC or FEV₁, TLC not low (nonspecific)'],
     ['prism', 'Preserved-ratio spirometric impairment (TLC needed)'],
   ] },
+  { id: 'loop', label: 'Contour of the flow-volume loop', options: Object.entries(LOOP_CONTOURS) },
   { id: 'severity', label: 'Ventilatory impairment severity (FEV₁ for obstruction; TLC for restriction)', options: [
     ['mild', 'Mild'], ['moderate', 'Moderate'], ['severe', 'Severe'],
     ['not-graded', 'Not graded for this pattern'], ['na', 'Not applicable (no graded ventilatory impairment)'],
@@ -49,8 +51,12 @@ export function questionLabel(caseData, q) {
 export function hasData(caseData, questionId) {
   if (questionId === 'bronchodilator') return Boolean(caseData.report.spirometry.post);
   if (questionId === 'dlco') return Boolean(caseData.report.dlco || caseData.report.dlcoQuality);
+  if (questionId === 'loop') return Boolean(caseData.report.loop);
   return true;
 }
+
+/** Questions put to a learner for one case: the loop question exists only where both limbs were measured (generator version 6). */
+export const questionsFor = (caseData, questions = QUESTIONS) => questions.filter((q) => q.id !== 'loop' || hasData(caseData, 'loop'));
 
 const norm = (k, id) => {
   if (id === 'severity') return k.severity ?? (k.pattern === 'mixed' ? 'not-graded' : 'na');
@@ -75,7 +81,7 @@ export const OTHER_EQUATION_LABEL = {
  */
 export function scoreAnswers(answers, keyA, keyB, equationA = 'GLIglobal', questions = QUESTIONS) {
   const otherLabel = OTHER_EQUATION_LABEL[equationA === 'GLI2012' ? 'GLIglobal' : 'GLI2012'];
-  return questions.map((q) => {
+  return questions.filter((q) => q.id !== 'loop' || keyA.loop).map((q) => {
     const expected = norm(keyA, q.id);
     const other = norm(keyB, q.id);
     const answer = answers[q.id] ?? null;

@@ -12,7 +12,7 @@ import { ds, resolveReference } from './report-helpers.mjs';
 import { build } from './quiz-helpers.mjs';
 
 const keys = (seed, severity) => {
-  const c = buildCase({ seed, archetype: 'obstruction', technique: 'good', ...(severity ? { severity } : {}) }, ds);
+  const c = buildCase({ v: 5, seed, archetype: 'obstruction', technique: 'good', ...(severity ? { severity } : {}) }, ds);
   return { c, a: interpret(c.report, resolveReference, 'GLIglobal'), b: interpret(c.report, resolveReference, 'GLI2012') };
 };
 const practice = (x, answer) => scoreAnswers({ severity: answer }, x.a.key, x.b.key, 'GLIglobal', PRACTICE_QUESTIONS).find((s) => s.id === 'severity');
@@ -43,7 +43,7 @@ test('practice control: away from a cut point the other equation\'s key is still
 });
 
 test('quiz near LLN retains mild and does not accept the obsolete ungraded answer', () => {
-  const { items, prep } = build({ seed: 99, archetype: 'obstruction', severity: 1, technique: 'good' });
+  const { items, prep } = build({ v: 5, seed: 99, archetype: 'obstruction', severity: 1, technique: 'good' });
   assert.ok(Math.abs(prep.a.severity.z + 1.64858037) < 1e-6);
   const item = items.find((i) => i.id === 'severity');
   assert.ok(item, 'the severity item is asked');
@@ -60,7 +60,7 @@ test('quiz near LLN retains mild and does not accept the obsolete ungraded answe
 });
 
 test('quiz, seed 164: the accepted band is full credit although it is also the other equation\'s key', () => {
-  const { items } = build({ seed: 164, archetype: 'obstruction', technique: 'good' });
+  const { items } = build({ v: 5, seed: 164, archetype: 'obstruction', technique: 'good' });
   const item = items.find((i) => i.id === 'severity');
   assert.ok(item);
   assert.deepEqual(item.key.also, ['mild']);
@@ -70,7 +70,7 @@ test('quiz, seed 164: the accepted band is full credit although it is also the o
 });
 
 test('a quiz item away from a cut point carries no accepted list, and its scoring is unchanged', () => {
-  const { items } = build({ seed: 12, archetype: 'obstruction', severity: 2, technique: 'good' });
+  const { items } = build({ v: 5, seed: 12, archetype: 'obstruction', severity: 2, technique: 'good' });
   const item = items.find((i) => i.id === 'severity');
   if (item) {
     assert.equal(item.key.also, undefined);
@@ -83,9 +83,9 @@ test('the answer key CSV has a separate accepted-at-a-cut-point column with the 
   const { lettered } = await import('../src/quiz/exam.js');
   const { TOPICS, TECHNIQUE_MIXES, PANEL_MIXES, SKILLS, validateExam } = await import('../src/quiz/codes.js');
   const def = validateExam({ n: 2, seed: 5, archetypes: [...new Set(Object.values(TOPICS).flatMap((t) => t.archetypes))], scenario: 'none', technique: TECHNIQUE_MIXES.mostly.weights, panel: PANEL_MIXES.mixed.weights, timeLimit: 0, shuffleSeed: 7, equation: 'GLIglobal', skills: SKILLS.slice() });
-  const b99 = build({ seed: 99, archetype: 'obstruction', severity: 1, technique: 'good' });
-  const b164 = build({ seed: 164, archetype: 'obstruction', technique: 'good' });
-  const b12 = build({ seed: 12, archetype: 'obstruction', severity: 2, technique: 'good' });
+  const b99 = build({ v: 5, seed: 99, archetype: 'obstruction', severity: 1, technique: 'good' });
+  const b164 = build({ v: 5, seed: 164, archetype: 'obstruction', technique: 'good' });
+  const b12 = build({ v: 5, seed: 12, archetype: 'obstruction', severity: 2, technique: 'good' });
   const cases = [b99, b164, b12].map((b, index) => ({ index, descriptor: { archetype: 'obstruction', technique: 'good', panel: 'full' }, prep: b.prep, items: b.items }));
   const csv = keyCsv(def, cases).split('\r\n');
   assert.match(csv[0], /,also accepted \(other equation\),also accepted \(at a cut point\)$/);
@@ -109,15 +109,15 @@ test('a post-bronchodilator study with no usable FEV1 or FVC renders without err
   const { loadAdapters } = await import('../src/quiz/adapters.js');
   const adapters = await loadAdapters();
   // Seed 1, normal, technique poor, moderate notes: the post FEV1 is missing (qs-slow-start, qs-bd-set-small) and interpret() has no bronchodilator result.
-  const c = buildCase({ seed: 1, archetype: 'normal', technique: 'poor', scenarioLevel: 'moderate' }, ds);
+  const c = buildCase({ v: 5, seed: 1, archetype: 'normal', technique: 'poor', scenarioLevel: 'moderate' }, ds);
   const a = interpret(c.report, resolveReference, 'GLIglobal');
   assert.ok(c.spirometry.post && !a.bd, 'the case has a post study and no bd result');
   const html = renderBronchodilator(c, a, { maneuvers: false });
   assert.match(html, /No change from baseline is calculated/);
-  const { prep } = build({ seed: 1, archetype: 'normal', technique: 'poor', scenarioLevel: 'moderate' }, { adapters });
+  const { prep } = build({ v: 5, seed: 1, archetype: 'normal', technique: 'poor', scenarioLevel: 'moderate' }, { adapters });
   assert.doesNotThrow(() => renderChart(prep, { adapters }));
   // Control: a complete study still shows the change table.
-  const ok = buildCase({ seed: 12, archetype: 'obstruction', technique: 'good' }, ds);
+  const ok = buildCase({ v: 5, seed: 12, archetype: 'obstruction', technique: 'good' }, ds);
   const oa = interpret(ok.report, resolveReference, 'GLIglobal');
   if (ok.spirometry.post) assert.match(renderBronchodilator(ok, oa, { maneuvers: false }), /Change from baseline/);
 });

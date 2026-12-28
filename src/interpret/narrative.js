@@ -36,6 +36,7 @@ export const FLAWS = [
   'wrong-bronchodilator-rule',
   'reads-percent-predicted-as-normal-range',
   'dlco-unadjusted-for-hb',
+  'wrong-loop-site',
   'over-diagnoses',
 ];
 
@@ -1164,6 +1165,7 @@ function wrongPatterns(ctx) {
 export function applicableFlaws(caseData, interp, cmp) {
   const ctx = makeContext(caseData, interp, cmp);
   const flaws = new Set(['wrong-pattern', 'over-diagnoses']);
+  if (LOOP_CLAUSE[interp.key?.loop]) flaws.add('wrong-loop-site');
   if (ctx.sevScored) flaws.add('wrong-severity');
   if (!ctx.hasVol && (ctx.pattern === 'prism' || ctx.pattern === 'obstruction-low-fvc')) flaws.add('restriction-without-tlc');
   if (ctx.tier === 'limited') flaws.add('ignores-quality');
@@ -1182,6 +1184,26 @@ function pctPredTarget(ctx) {
     if (pp < 80 && lab === 'normal') return { k, pp, claim: 'reduced' };
   }
   return null;
+}
+
+/**
+ * Clause on the flow-volume loop, appended to a final statement when a limb is flattened. A loop without a plateau is not mentioned, as in
+ * routine reporting.
+ */
+const LOOP_CLAUSE = {
+  fixed: 'the flow-volume loop has a repeatable plateau of both limbs, consistent with fixed central or upper airway obstruction',
+  'variable-extrathoracic': 'the flow-volume loop has a repeatable plateau of the inspiratory limb, consistent with variable extrathoracic obstruction',
+  'variable-intrathoracic': 'the flow-volume loop has a repeatable plateau of the expiratory limb, consistent with variable intrathoracic obstruction',
+};
+/** Adds the clause to the sentence that names the ventilatory pattern, or as a last sentence when there is none. */
+function withLoop(text, id) {
+  const clause = LOOP_CLAUSE[id];
+  if (!clause) return text;
+  const sentences = text.trim().split(/(?<=\.)\s+(?=[A-Z])/);
+  const i = sentences.findIndex((s) => s.includes('consistent with'));
+  if (i < 0) return `${text.trim()} ${cap(clause)}.`;
+  sentences[i] = `${sentences[i].replace(/\.$/, '')}; ${clause}.`;
+  return sentences.join(' ');
 }
 
 function buildDistractors(ctx, P) {
@@ -1291,10 +1313,14 @@ export function composeNarrative({ caseData, interp, cmp = null, seed = 0, force
   const limits = interp.flags.filter((f) => ['volume-measurement-limited', 'dlco-measurement-limited'].includes(f.id));
   const volumeLimit = limits.length ? { text: limits.map((f) => f.text).join(' ') } : null;
   const qualifyVolumes = (text) => volumeLimit ? text.replace(/\.$/, '') + `; ${volumeLimit.text.replace(/\.$/, '').replace(/\. /g, '; ')}.` : text;
-  const finalStatement = qualifyVolumes(buildFinal(ctx, correctClaims(ctx), P));
+  const loop = interp.key?.loop;
+  const plainFinal = qualifyVolumes(buildFinal(ctx, correctClaims(ctx), P));
+  const finalStatement = withLoop(plainFinal, loop);
+  if (LOOP_CLAUSE[loop]) { const s = sections.find((x) => x.id === 'pattern'); if (s) s.text = withLoop(s.text, loop); }
   if (volumeLimit) sections.find((s) => s.id === 'quality').text += ` ${volumeLimit.text}`;
   const findings = buildFindings(ctx);
-  const distractors = buildDistractors(ctx, P).map((d) => ({ ...d, text: qualifyVolumes(d.text) })).filter((d) => d.text !== finalStatement);
+  const wrongLoops = LOOP_CLAUSE[loop] ? Object.keys(LOOP_CLAUSE).filter((k) => k !== loop).map((k, i) => ({ id: `d-wrong-loop-site-${i + 1}`, text: withLoop(plainFinal, k), flaw: 'wrong-loop-site' })) : [];
+  const distractors = [...buildDistractors(ctx, P).map((d) => ({ ...d, text: withLoop(qualifyVolumes(d.text), loop) })), ...wrongLoops].filter((d) => d.text !== finalStatement);
   return { sections, finalStatement, findings, distractors, notes: notesFor(ctx), caveats: { major: ctx.caveats.major, minor: ctx.caveats.minor } };
 }
 
@@ -1332,6 +1358,7 @@ export function extractFacts(text) {
     }
   }
   if (/cannot be interpreted/.test(text)) f.add('pattern:indeterminate');
+  for (const m of text.matchAll(/consistent with (fixed|variable extrathoracic|variable intrathoracic) (?:central or upper airway )?obstruction/g)) f.add(`loop:${m[1].replace(' ', '-')}`);
 
   for (const m of text.matchAll(/\bof (mild|moderate|severe) severity\b/g)) f.add(`severity:${m[1]}`);
   if (/\bnot graded\b/i.test(text)) f.add('severity:not-graded');

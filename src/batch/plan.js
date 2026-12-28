@@ -45,6 +45,7 @@ export const CASE_TYPES = [
   { id: 'anemia', short: 'Anemia', label: 'Anemia (hemoglobin-adjusted DLCO)', archetypes: ['anemia'], panel: 'full', keyPattern: null },
   { id: 'obesity', short: 'Obesity', label: 'Obesity (low ERV and FRC)', archetypes: ['obesity-low-erv'], panel: null, keyPattern: null },
   { id: 'bd-discordant', short: 'Discordant BD response', label: 'Discordant bronchodilator response', archetypes: ['bd-discordant'], panel: 'full', keyPattern: null },
+  { id: 'central-airway', short: 'Central airway', label: 'Central or upper airway obstruction (flattened loop)', archetypes: ['central-airway'], panel: null, keyPattern: null },
 ];
 const TYPE_BY_ID = new Map(CASE_TYPES.map((t) => [t.id, t]));
 

@@ -45,6 +45,7 @@ export const TOPICS = {
   mixed: { label: 'Mixed and nonspecific patterns', archetypes: ['mixed', 'nonspecific'] },
   diffusion: { label: 'Diffusing capacity, anemia and obesity', archetypes: ['low-dlco', 'anemia', 'obesity-low-erv'] },
   bronchodilator: { label: 'Discordant bronchodilator response', archetypes: ['bd-discordant'] },
+  central: { label: 'Central and upper airway obstruction', archetypes: ['central-airway'] },
 };
 
 const toBytes = (s) => new TextEncoder().encode(s);

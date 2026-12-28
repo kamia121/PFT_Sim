@@ -53,7 +53,7 @@ test('flow-volume: no lower-limit loop; the predicted curve is constructed and n
   const data = fv.dataFor(cd);
   const svg = fv.render(data, { palette: PALETTES.white });
   assert.ok(!/LLN|lower limit|schematic/i.test(svg));
-  assert.ok(/Predicted, constructed from FEV1 and FVC \(GLI Global 2022\)/.test(svg));
+  assert.ok(/Predicted, constructed from FEV1, FVC and PEF \(GLI Global 2022; NHANES III(?:, fallback)?\)/.test(svg));
   assert.ok(/ C[\d.-]+ [\d.-]+ [\d.-]+ [\d.-]+ [\d.-]+ [\d.-]+/.test(svg.replace(/([\d.])C/g, '$1 C')), 'cubic join at the end of expiration');
   assert.equal(fv.dataFor({ ...cd, showSchematic: false }).predicted, null);
   assert.ok(data.sets[0].maneuvers.every((m) => m.peak && Number.isFinite(m.peak.f)), 'PEF positions are in the data');

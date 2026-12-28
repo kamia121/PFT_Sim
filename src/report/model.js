@@ -430,18 +430,40 @@ export function buildReportModel(caseData, interp, options = {}) {
     return row;
   };
   const extraRow = (id, label, unit, dp, preVal, postVal) => ({ id, index: label, unit, dp, pre: round(preVal, dp), lln: null, z: null, pct: null, ...(hasPost ? { post: round(postVal, dp), postZ: null, postPct: null, change: null, changePct: null, changePctPred: null } : {}) });
+  /**
+   * A flow with a reference value but no part in the classification: GLI-2012 gives FEF25-75 with a z-score, NHANES III gives PEF with a lower limit
+   * and no z-score. The row is never flagged, because the 2022 standard does not use either flow to define a pattern.
+   */
+  const flowRow = (id, label, dp, preVal, postVal) => {
+    const row = { ...extraRow(id, label, 'L/s', dp, preVal, postVal), noFlag: true };
+    const r = interp?.flows?.[id], q = interp?.flows?.post?.[id];
+    if (r?.available) Object.assign(row, { lln: round(r.lln, dp), z: round(r.z, 2), pct: round(r.percentPredicted, 0) });
+    if (hasPost && q?.available) Object.assign(row, { postZ: round(q.z, 2), postPct: round(q.percentPredicted, 0) });
+    return row;
+  };
+  const ratioOf = (set) => (set.summary.fif50 && set.summary.fef50 ? set.summary.fif50 / set.summary.fef50 : null);
   const spRows = [
     spRow('fvc', 'FVC', 'L', 2), spRow('fev1', 'FEV1', 'L', 2), spRow('fev1_fvc', 'FEV1/FVC', 'ratio', 3),
     extraRow('fet', 'FET', 's', 1, reportedFet(preSet), postSet ? reportedFet(postSet) : null),
-    extraRow('pef', 'PEF', 'L/s', 1, preSet.summary.pef, postSet?.summary.pef ?? null),
-    // FEF25-75 is printed without a reference value or z-score: no reference equation for it is loaded, and it does not classify.
-    // The value is the set's reported one (the largest among the maneuvers acceptable for FVC, else the usable ones).
-    extraRow('fef2575', 'FEF25-75', 'L/s', 2, preSet.summary.fef2575, postSet?.summary.fef2575 ?? null),
+    flowRow('pef', 'PEF', 1, preSet.summary.pef, postSet?.summary.pef ?? null),
+    flowRow('fef2575', 'FEF25-75', 2, preSet.summary.fef2575, postSet?.summary.fef2575 ?? null),
+    // The mid-volume flows of both limbs exist where the inspiration was recorded (generator version 6). No equation is loaded for them.
+    ...(caseData.report.loop ? [
+      extraRow('fef50', 'FEF50', 'L/s', 2, preSet.summary.fef50, postSet?.summary.fef50 ?? null),
+      extraRow('fif50', 'FIF50', 'L/s', 2, preSet.summary.fif50, postSet?.summary.fif50 ?? null),
+      extraRow('fif50_fef50', 'FIF50/FEF50', 'ratio', 2, ratioOf(preSet), postSet ? ratioOf(postSet) : null),
+    ] : []),
   ];
   if (Number.isFinite(preSet.summary.fivc) || Number.isFinite(postSet?.summary.fivc)) {
-    spRows.push(extraRow('fivc', 'FIVC (recorded post-expiratory)', 'L', 2, preSet.summary.fivc, postSet?.summary.fivc ?? null));
+    spRows.push(extraRow('fivc', caseData.report.loop ? 'FIVC' : 'FIVC (recorded post-expiratory)', 'L', 2, preSet.summary.fivc, postSet?.summary.fivc ?? null));
   }
   const spFootParts = [`Reference values: ${eqName(equation)}${equation === 'GLI2012' ? ` (equation for "${patient.group}")` : ' (group-neutral)'}.`];
+  const flowRef = interp?.flows;
+  if (flowRef?.fef2575 || flowRef?.pef) {
+    const fef = equation === 'GLI2012' ? 'FEF25-75 from GLI-2012' : 'FEF25-75 from the GLI-2012 composite equation, because GLI Global has none';
+    const pef = flowRef.pef?.available ? 'PEF from NHANES III (Caucasian equation for every patient), which gives a lower limit and no z-score' : 'PEF has no reference above 80 years';
+    spFootParts.push(`${fef}; ${pef}. Neither flow is flagged or used to classify.`);
+  }
   // The change in volume and in percent of baseline are arithmetic on the printed values; the percent of predicted is not.
   if (hasPost) spFootParts.push(BD_PCT_PRED_NOTE, BD_PCT_BASE_NOTE);
   // gradesWithheld === null leaves the quality sentence out altogether: a sentence that says grades are withheld shows that there are grades.
@@ -473,7 +495,7 @@ export function buildReportModel(caseData, interp, options = {}) {
     const acceptNote = includeGrades ? ' Accept.: variable(s) for which the maneuver meets ATS/ERS 2019 criteria.'
       : options.gradesWithheld === null ? '' : options.gradesWithheld ? ` Acceptability is ${options.gradesWithheld}.` : ' Acceptability is shown after the answers are checked.';
     const fivcMissing = set.summary.evaluations.filter((e) => !e.fivc || e.fivc.status === 'not-assessed').length;
-    const fivcNote = fivcMissing ? ` Post-expiratory FIVC check not assessed in ${fivcMissing} of ${set.maneuvers.length} maneuvers: no confirmed recorded maximal inspiration. Synthetic display limbs are not measurements. Absence alone does not invalidate ordinary spirometry.` : ' Post-expiratory FIVC observations were recorded; the one-sided comparison applies to acceptability, not usability.';
+    const fivcNote = fivcMissing ? ` Post-expiratory FIVC check not assessed in ${fivcMissing} of ${set.maneuvers.length} maneuvers, because no maximal inspiration was recorded after the expiration. This alone does not invalidate a maneuver.` : includeGrades ? ' A maneuver whose FIVC exceeds its FVC by more than 0.100 L or 5% of FVC, whichever is larger, is not acceptable, because the expiration started below TLC.' : '';
     return { id, caption, columns: cols, rows, footnote: `BEV: back-extrapolated volume.${acceptNote}${fivcNote}` };
   };
   const spTables = [spTable, maneuverTable(preSet, 'maneuvers-pre', 'Forced maneuvers before bronchodilator')];

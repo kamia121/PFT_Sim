@@ -25,10 +25,8 @@ import { GENERATOR_VERSION } from '../src/core/standards.js';
 
 const baseline = JSON.parse(fs.readFileSync(new URL('./fixtures/practice-markup-baseline.json', import.meta.url), 'utf8'));
 const corrected = JSON.parse(fs.readFileSync(new URL('./fixtures/source-corrected-markup.json', import.meta.url), 'utf8'));
-const bdDisplay = JSON.parse(fs.readFileSync(new URL('./fixtures/bd-display-markup.json', import.meta.url), 'utf8'));
-// Keep both historical and current-main fixtures intact. Only the explicitly scoped BD display snapshots override current main.
-const displayExpected = Object.fromEntries(['practice', 'reference', 'practiceWithoutFigures', 'referenceWithoutFigures']
-  .map((kind) => [kind, { ...corrected[kind], ...bdDisplay[kind] }]));
+/** The current markup. The amendment for the bronchodilator columns was folded into this snapshot when it was rewritten for generator version 6. */
+const displayExpected = corrected;
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const EXCERPT_RE = /<div class="ws-ctx scroll" data-ws-ui>[\s\S]*?<\/table><\/div>/g;
 
@@ -45,21 +43,6 @@ test('the fixture was recorded at ec5f6cd (figures re-baselined under the curren
   assert.equal(corrected.generatorVersion, GENERATOR_VERSION);
   assert.equal(corrected.traceRendering, TRACE_RENDERING_ID);
   assert.deepEqual(Object.keys(baseline.practice).sort(), STATES.map((s) => s.key).sort());
-});
-
-test('BD display amendments cover only studies with post-bronchodilator values and never the details sheet', () => {
-  const withBd = new Set(STATES.filter(({ input, opts }) => markupCtx(input, opts).caseData.report.spirometry.post).map(({ key }) => key));
-  for (const input of SAMPLE_INPUTS) if (buildCase({ technique: 'fair', ...input }, ds).report.spirometry.post) withBd.add(`${input.archetype}-${input.seed}`);
-  for (const kind of ['practice', 'reference', 'practiceWithoutFigures', 'referenceWithoutFigures']) {
-    const amended = Object.keys(bdDisplay[kind]);
-    assert.ok(amended.length > 0 && amended.length < Object.keys(corrected[kind]).length);
-    for (const key of amended) {
-      assert.ok(key in corrected[kind], `${kind} ${key}: existing snapshot`);
-      assert.ok(withBd.has(key) || key.split('|').some((part) => withBd.has(part)), `${kind} ${key}: has a BD study`);
-      assert.ok(!key.startsWith('details|'), `${key}: page 2 unchanged`);
-      assert.notEqual(bdDisplay[kind][key], corrected[kind][key]);
-    }
-  }
 });
 
 test('outside figures, source-corrected markup remains fixed independently of trace rendering', () => {

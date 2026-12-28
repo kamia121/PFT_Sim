@@ -11,6 +11,11 @@
  * same function. The scale a is found by bisection so that FEV1 and FVC agree with their targets.
  */
 
+import { CURVE6_KIND, volume6, flow6, peakFlow6 } from './curve6.js';
+
+/** Curves of generator version 6 carry a kind and are evaluated by curve6.js; every function below accepts both. */
+const isV6 = (c) => c.kind === CURVE6_KIND;
+
 /** @typedef {{ A: number, a: number, k: number, r: number, T: number }} Curve */
 
 const sOf = (t, r) => t - r * (1 - Math.exp(-t / r));
@@ -18,12 +23,14 @@ const dsOf = (t, r) => 1 - Math.exp(-t / r);
 
 /** @param {Curve} c @param {number} t */
 export function volume(c, t) {
+  if (isV6(c)) return volume6(c, t);
   if (t <= 0) return 0;
   return c.A * (1 - Math.exp(-c.a * Math.pow(sOf(Math.min(t, c.T), c.r), c.k)));
 }
 
 /** @param {Curve} c @param {number} t flow in L/s */
 export function flow(c, t) {
+  if (isV6(c)) return flow6(c, t);
   if (t <= 0 || t > c.T) return 0;
   const s = sOf(t, c.r);
   return c.A * Math.exp(-c.a * Math.pow(s, c.k)) * c.a * c.k * Math.pow(s, c.k - 1) * dsOf(t, c.r);
@@ -31,6 +38,7 @@ export function flow(c, t) {
 
 /** Time and value of maximum flow, by golden-section search on [0, 2] s. */
 export function peakFlow(c) {
+  if (isV6(c)) return peakFlow6(c);
   let lo = 0, hi = 2;
   const g = (Math.sqrt(5) - 1) / 2;
   let x1 = hi - g * (hi - lo), x2 = lo + g * (hi - lo);

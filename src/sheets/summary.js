@@ -110,13 +110,14 @@ const COLS = {
   volumes: ['index', 'result', 'lln', 'uln', 'z', 'pct'],
   dlco: ['index', 'result', 'lln', 'z', 'pct'],
 };
-const SKIP_ROWS = new Set(['hb-factor']);
+const SKIP_ROWS = new Set(['hb-factor', 'fivc']);
 
 /**
  * Flag of one cell: 'low', 'high' or null. A value is flagged by its z-score; a row without one by its limits.
  * @param {object} row @param {'pre'|'post'} which
  */
 function flagOf(row, which) {
+  if (row.noFlag) return null;
   const z = which === 'post' ? row.postZ : row.z;
   if (Number.isFinite(z)) {
     if (z < LLN_Z) return 'low';
@@ -177,7 +178,7 @@ function spirometryFootnote(table, { flags, rt, showQualityLines, hasVolumes }) 
   const parts = [before(table.footnote, ' Test quality:').replace(` ${BD_PCT_BASE_NOTE}`, '')];
   if (flags === 'lln') parts.push(`Values below the LLN (z < ${String(LLN_Z).replace('-', '−')}) are printed in bold red${hasVolumes ? '; so are TLC, RV, RV/TLC, DLCO and KCO above the ULN (z > +1.645)' : ''}.`);
   else parts.push('Values are not flagged.');
-  parts.push('FEF25-75 has no reference value.');
+  if (!table.rows.some((r) => r.id === 'fef2575' && r.lln !== null)) parts.push('FEF25-75 has no reference value.');
   const st = rt?.stated;
   if (showQualityLines && st?.pre) {
     const one = (s) => `FEV1 - ${s.fev1}, FVC - ${s.fvc}`;

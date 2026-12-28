@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
-import { ARCHETYPES, TECHNIQUE_LEVELS } from '../../src/core/descriptor.js';
+import { archetypesOf, TECHNIQUE_LEVELS } from '../../src/core/descriptor.js';
 
 /** Descriptors for the numerical identity check: 220 seeds for each of the ten archetypes, plus forced scenario cases. */
+/** The fixtures were frozen on generator version 5, so they cover the archetypes of that version. */
+const ARCHETYPES = archetypesOf(5);
+
 export function identityDescriptors() {
   const out = [];
   for (let seed = 1; seed <= 220; seed++) {

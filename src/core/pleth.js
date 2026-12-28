@@ -471,7 +471,7 @@ export const RAW_MORPHOLOGIES = {
   sigmoid: {
     label: 'Sigmoid (central or extrathoracic obstruction)',
     appearance: 'S-shaped loop: resistance rises with flow on both limbs, with the flow dependence at least as large on inspiration',
-    source: { text: 'Central or extrathoracic obstruction: sigmoid (S-shaped) loop, raised inspiratory resistance for extrathoracic obstruction (docs/research/pleth-dlco.md 1.5). No archetype in this simulator is a central obstruction, so this shape is used only when requested', tag: 'secondary' },
+    source: { text: 'Central or extrathoracic obstruction: sigmoid (S-shaped) loop, raised inspiratory resistance for extrathoracic obstruction (docs/research/pleth-dlco.md 1.5). Used for the central-airway archetype of generator version 6 and when requested', tag: 'secondary' },
     params: () => ({ cubicInspiratory: 1.4, cubicExpiratory: 1.0, opening: 0.05 }),
   },
 };
@@ -539,7 +539,7 @@ function simulateTidal({ rng, nBreaths, vt, ti, te, dt, varFrac }) {
   return { t, theta, vol, flow, breath, breaths };
 }
 
-/** Which morphology a case gets. Sigmoid is never chosen automatically (no archetype is a central or extrathoracic obstruction). */
+/** Which morphology a case gets. Sigmoid is requested by the caller for the central-airway archetype. */
 function pickMorphology({ requested, obstructed, restricted }) {
   if (requested && RAW_MORPHOLOGIES[requested]) return requested;
   if (obstructed) return 'golf-club';
@@ -774,7 +774,7 @@ function buildTimeline({ seed, trials, reportedFrc, suggested, basis, u, tech })
  * @param {object} [args.scenario] case.scenario; ids PLE-01 to PLE-05 force behaviors
  * @param {number} [args.ratioZ] true FEV1/FVC z-score if the caller has the reference tables
  * @param {number} [args.barometricMmHg]
- * @param {'closed'|'golf-club'|'restriction'|'sigmoid'} [args.morphology] force a resistance-loop morphology (otherwise chosen from the physiology; sigmoid only on request)
+ * @param {'closed'|'golf-club'|'restriction'|'sigmoid'} [args.morphology] force a resistance-loop morphology (otherwise chosen from the physiology; sigmoid only when the caller asks)
  * @returns {object|null} trials, FRC, grade, `raw` (a PlethRawLoop) and `timeline` (a PlethTimeline)
  */
 export function buildPleth({ seed, truth, volumes, technique = 'good', scenario = null, ratioZ, barometricMmHg, morphology } = {}) {
@@ -861,11 +861,14 @@ export function buildPleth({ seed, truth, volumes, technique = 'good', scenario 
  * Random fault probabilities and amplitude distributions are synthetic teaching choices.
  * Source-based assessment/selection is kept in pleth-session.js.
  */
-export function buildMeasuredPleth({ seed, truth, volumes, age, fvcL, technique = 'good', scenario = null, ratioZ, barometricMmHg } = {}) {
+export function buildMeasuredPleth({ seed, truth, volumes, age, fvcL, technique = 'good', scenario = null, ratioZ, barometricMmHg, centralSeverity = null } = {}) {
   if (!volumes || !truth) return null;
   const tech = TECHNIQUE[technique] ?? TECHNIQUE.good;
   const box = makeBox(barometricMmHg ?? scenario?.barometricMmHg ?? PLETH_MODEL.barometricMmHg.value);
   const z = trueRatioZ(truth, ratioZ), u = clamp(obstructionMeasure(z) / 3.5, 0, 1);
+  // A central lesion raises resistance although the lungs, and so the lung-volume part of the test, are normal.
+  const zRaw = centralSeverity ? [-2.4, -3.2, -4.0][centralSeverity - 1] : z;
+  const uRaw = centralSeverity ? clamp(obstructionMeasure(zRaw) / 3.5, 0, 1) : u;
   const ctx = { currentCriteria: true, seed, tgvTrue: volumes.frc, box, u, obstructed: z < -1.645, tech, forced: forcedFaults(scenario), driftSign: createStream(seed, 'pleth-setup').uniform() < 0.5 ? -1 : 1 };
   const sessionRng = createStream(seed, 'pleth-linked-session-v3');
   const unlinkedSession = technique === 'poor' && sessionRng.uniform() < 0.14;
@@ -890,7 +893,7 @@ export function buildMeasuredPleth({ seed, truth, volumes, age, fvcL, technique 
     tr.linkAssessment = session.assessed.find((t) => t.id === tr.index).linkAssessment;
     tr.deviationPct = Number.isFinite(reportedFrc) ? 100 * (tr.frcL - reportedFrc) / reportedFrc : null;
   }
-  const raw = Number.isFinite(reportedFrc) ? buildRawLoop({ seed, box, tgvTrue: volumes.frc, frcReported: reportedFrc, u, z, phenotype: truth.phenotype ?? null, tech, restricted: Number.isFinite(truth.latent?.zTLC) && truth.latent.zTLC < -1.645 }) : null;
+  const raw = Number.isFinite(reportedFrc) ? buildRawLoop({ seed, box, tgvTrue: volumes.frc, frcReported: reportedFrc, u: uRaw, z: zRaw, ...(centralSeverity ? { morphology: 'sigmoid' } : {}), phenotype: truth.phenotype ?? null, tech, restricted: Number.isFinite(truth.latent?.zTLC) && truth.latent.zTLC < -1.645 }) : null;
   if (raw) {
     raw.rawBasis.frcL = reportedFrc;
     raw.rawBasis.definition = 'Raw = sRaw / reported FRC (mean of retained trials)';

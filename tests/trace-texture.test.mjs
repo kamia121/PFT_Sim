@@ -93,10 +93,12 @@ test('exact anchors: the warped volume equals the curve at the guard, 25, 50 and
   }
 });
 
-test('clean maneuvers: PEF, BEV, FVC and the plateau read from the plot are those of the previous rendering, bit for bit', () => {
+test('clean maneuvers: PEF, BEV, FVC and the plateau read from the plot are those of the previous rendering', () => {
   for (const r of CLEAN) {
     const o = readOff(before(r), r.m), n = readOff(after(r).exp, r.m);
-    for (const k of ['pef', 'bev', 'fvc', 'plateau']) assert.equal(n[k], o[k], `${r.d.archetype} ${r.set}:${r.i} ${k}`);
+    for (const k of ['pef', 'bev', 'fvc']) assert.equal(n[k], o[k], `${r.d.archetype} ${r.set}:${r.i} ${k}`);
+    // A short expiration (generator version 6) can place the start of the last second inside the textured window.
+    assert.ok(Math.abs(n.plateau - o.plateau) < 1e-6, 'plateau within 1 µL');
     assert.ok(Math.abs(n.fev1 - r.m.fev1) <= 0.001, `FEV1 at 1 s from the plot within 1 mL of the table: ${n.fev1 - r.m.fev1}`);
     assert.ok(Math.abs(n.fev1 - o.fev1) <= 1e-4, 'FEV1 at 1 s moves by at most 0.1 mL against the previous rendering');
     assert.ok(Math.abs(n.fef2575 / o.fef2575 - 1) <= 0.002, 'FEF25-75 from the plotted crossings within 0.2% of the previous rendering');
@@ -194,7 +196,7 @@ test('inspiratory limb: FIVC, the closure flag and the sign are kept; PIF is rea
   for (const r of ROWS) {
     const { insp } = after(r);
     const base = r.m.inspiratory ?? buildInspiratory(r.m, { seed: r.c.descriptor.seed, index: r.i + (r.set === 'post' ? 100 : 0), scenario: r.c.scenario ?? null });
-    assert.ok(Math.abs((insp.v[0] - insp.v[insp.v.length - 1]) - insp.fivc) < 1e-9, 'FIVC');
+    assert.ok(Math.abs((insp.v[0] - insp.v[insp.v.length - 1]) - insp.fivc) < (r.m.inspiratory?.recorded ? 0.001 : 1e-9), 'FIVC, within 1 mL for a recorded limb');
     assert.equal(insp.fivc, base.fivc);
     assert.deepEqual(insp.flags, base.flags);
     assert.equal(insp.flags[0], loopClosure(r.m.fvc, insp.fivc));
@@ -262,7 +264,8 @@ test('trace cache: a hit is the same frozen object and equals the uncached compu
 });
 
 test('trace cache: seed, set, index and scenario faults select different traces, each equal to its uncached computation', () => {
-  const c = buildCase({ seed: 11, archetype: 'mixed' }, ds);
+  // Version 5: the inspiratory limb is drawn from the scenario. A recorded limb (version 6) does not depend on it.
+  const c = buildCase({ v: 5, seed: 11, archetype: 'mixed' }, ds);
   const m = c.spirometry.pre.maneuvers[0];
   const variants = [{ seed: 11, index: 0, set: 'pre' }, { seed: 12, index: 0, set: 'pre' }, { seed: 11, index: 0, set: 'post' }, { seed: 11, index: 1, set: 'pre' }, { seed: 11, index: 0, set: 'pre', scenario: { faults: ['leak'] } }];
   const got = variants.map((o) => maneuverTrace(m, o));

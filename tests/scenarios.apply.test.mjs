@@ -5,8 +5,9 @@ import { createReference } from '../src/reference/gli.js';
 import { buildCase as buildCaseV2 } from '../src/core/case.js';
 // Preserve the legacy v2 scenario arithmetic contract; v3 measurement selection is tested separately.
 const buildCase = (input, ds) => buildCaseV2({ v: 2, ...input }, ds);
+const ARCHETYPES = archetypesOf(2);
 import { interpret } from '../src/interpret/interpret.js';
-import { ARCHETYPES, resolveDescriptor } from '../src/core/descriptor.js';
+import { archetypesOf, resolveDescriptor } from '../src/core/descriptor.js';
 import { selectScenarios, applyScenarios, LEVEL_TARGETS } from '../src/scenarios/apply.js';
 import { SCENARIOS, getScenario, compatible } from '../src/scenarios/library.js';
 import { cohbDlcoFactor, applyAcuteEffects } from '../src/core/physiology.js';

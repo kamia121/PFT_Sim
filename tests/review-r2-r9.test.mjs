@@ -60,7 +60,7 @@ test('R2: the interactive report preview carries the settings in its "Open full 
 /* ------------------------------------------------------------------------------------------------------ R4 */
 
 test('R4: the printed percent-of-predicted change is the unrounded decision quantity (seeds 132 and 333)', () => {
-  const cases = [{ seed: 132, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' }, { seed: 333, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' }];
+  const cases = [{ v: 5, seed: 132, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' }, { seed: 333, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' }];
   for (const input of cases) {
     const { interp, model } = ctx(input);
     const t = model.sections.flatMap((s) => s.tables).find((x) => x.id === 'spirometry');
@@ -81,7 +81,7 @@ test('R4: the printed percent-of-predicted change is the unrounded decision quan
 });
 
 test('R4: the CSV export prints the same decision quantity', () => {
-  const { interp, model } = ctx({ seed: 132, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' });
+  const { interp, model } = ctx({ v: 5, seed: 132, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' });
   const csv = toCsv(model);
   assert.match(csv, new RegExp(`${interp.bd.pctPred.fev1.toFixed(2)}`), 'two decimals within a rounding step of 10%');
   assert.doesNotMatch(csv.split('\r\n').filter((r) => r.startsWith('bronchodilator,')).join('\n'), /"?\+?10\.2"?[,\n]/, 'the rounded-volume BDR quantity is not printed; unrelated DLCO timing may equal 10.2');
@@ -122,7 +122,7 @@ test('R4: wherever a post study exists, the printed decision quantity and the en
 });
 
 test('R4: the volume change and the percent of baseline stay arithmetic on the printed volumes, and the footnote says what is exact', () => {
-  const { model } = ctx({ seed: 132, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' });
+  const { model } = ctx({ v: 5, seed: 132, archetype: 'obstruction', technique: 'good', scenarioLevel: 'none' });
   const t = model.sections.flatMap((s) => s.tables).find((x) => x.id === 'spirometry');
   for (const id of ['fvc', 'fev1']) {
     const r = t.rows.find((x) => x.id === id);

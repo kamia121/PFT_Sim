@@ -1,6 +1,6 @@
 # PFT Sim
 
-Simulated pulmonary function reports for interpretation practice. Each case has a known ground truth, a recorded set of forced maneuvers with ATS/ERS 2019 quality grading, lung volumes and diffusing capacity, and a key computed from the values on the report. The same values are shown under GLI-2012 and GLI Global so that reclassification between reference equations is visible.
+Simulated pulmonary function reports for interpretation practice. Each case has a known ground truth, a recorded set of forced maneuvers with ATS/ERS 2019 quality grading, complete flow-volume loops including central and upper airway obstruction, lung volumes and diffusing capacity, and a key computed from the values on the report. The same values are shown under GLI-2012 and GLI Global so that reclassification between reference equations is visible.
 
 This is an uncalibrated educational tool. It does not provide patient-treatment recommendations and must not be used for clinical decisions. `SPEC.md` is the contract for the data model, archetypes, reference-equation resolution and interpretation logic, and lists every rule that has not been checked against its primary source. `CLAUDE.md` holds the project rules.
 

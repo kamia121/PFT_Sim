@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { forEachCase, resolveReference, interpret, buildCase, ds } from './helpers/rt-cases.mjs';
+import { forEachCase, sampleInput, resolveReference, interpret, buildCase, ds } from './helpers/rt-cases.mjs';
 import { buildRtReport } from '../src/core/rt-report.js';
 import { buildChallenges, scoreChallenge, studyJudgement } from '../src/challenges/index.js';
 import { createStage, setReview, canSetReview, showStatement, check, setQualityChallenge, canEnableQualityChallenge, normalizeReview, qualityAnswersLocked, canCheck } from '../src/app/stage.js';
@@ -21,13 +21,16 @@ import { encodeCase } from '../src/core/code.js';
 const seen = { interpretable: [], limited: [], insufficient: [] };
 const OPTIONAL_ONLY = [];
 
-forEachCase(14, (c, input) => {
+const sort = (c, input) => {
   const rt = buildRtReport(c);
   const j = studyJudgement(rt, c.report.caveatIds);
   seen[j.key].push(input);
   const baselineOk = !['D', 'E', 'U', 'F'].some((g) => g === rt.truth.pre.fev1 || g === rt.truth.pre.fvc);
   if (baselineOk && j.key === 'limited') OPTIONAL_ONLY.push({ input, limits: j.limits });
-});
+};
+forEachCase(14, sort);
+// A baseline with no usable FEV1 is rare, so one is named here.
+sort(buildCase(sampleInput('anemia', 56), ds), sampleInput('anemia', 56));
 
 test('the sample holds every study-level key, so no assertion below is vacuous', () => {
   assert.ok(seen.interpretable.length > 20, `interpretable ${seen.interpretable.length}`);

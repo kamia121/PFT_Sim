@@ -1,5 +1,5 @@
 {
- "provenance": "Reviewed generator v2-v5 behavior after source-backed interpretation corrections, linked pleth v3, replicate DLCO v4, Jones–Meade v5 and explicit FIVC assessment metadata. Historical hashes are retained; old cross-version identity failures are not reclassified as historical passes. These locks do not validate clinical models or GLI outputs.",
+ "provenance": "Reviewed generator v2-v6 behavior after source-backed interpretation corrections, linked pleth v3, replicate DLCO v4, Jones–Meade v5, the maximal-flow curve with recorded inspiration of v6 and explicit FIVC assessment metadata. Historical hashes are retained; old cross-version identity failures are not reclassified as historical passes. These locks do not validate clinical models or GLI outputs.",
  "numericDecimalPlaces": 9,
  "originalFixtureSha256": "22cbe203fac44e223fb2162e20dbbf94bc3ddb021c07ab492513241dab19b84d",
  "versions": {
@@ -1609,6 +1609,408 @@
     "severity": 2,
     "panel": "full",
     "sha256": "0d1573b7169e6b614133b8457a2bc6dbefd6593d348dd2250b7ceb2abd34ad10"
+   }
+  ],
+  "6": [
+   {
+    "seed": 1000,
+    "archetype": "normal",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "e2c8f245e686f4e8682cad53f724ca40b3e77f23f6942b06193018bbf67ea27b"
+   },
+   {
+    "seed": 1037,
+    "archetype": "obstruction",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "82decaf3674fb67ed222878ece119b90ebd179da493cef368af4724d43ea982c"
+   },
+   {
+    "seed": 1074,
+    "archetype": "restriction-parenchymal",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "71f8716adaed00734866f26180cccab8d41d078401088b8f304f7b15bfba8579"
+   },
+   {
+    "seed": 1111,
+    "archetype": "restriction-extraparenchymal",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "c5bf15b969b954208f5ba1616f6c003822d496d85b18cb08a234c0d671e6fafa"
+   },
+   {
+    "seed": 1148,
+    "archetype": "mixed",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "1139674fe4c812e8d0aae192d4852efb32317ed621cdf14416886b5e720b1bd3"
+   },
+   {
+    "seed": 1185,
+    "archetype": "nonspecific",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "06f1208dd4faf44ef9626a2b6c515e14e81e542568cf1b3813459d9b07109327"
+   },
+   {
+    "seed": 1222,
+    "archetype": "low-dlco",
+    "technique": "good",
+    "severity": 1,
+    "panel": "spirometry",
+    "sha256": "64696b7c7013bfc790909ade3dabdbda96c7073a0547e55b35ce059045274397"
+   },
+   {
+    "seed": 1259,
+    "archetype": "anemia",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "5065b667d17e12904b44d1f29648346f1eefd1dfd92b0940e206a3dc8cd7b59d"
+   },
+   {
+    "seed": 1296,
+    "archetype": "obesity-low-erv",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "7b2f1e185b0a3c386e788b217036e222aa32aa66a6f1a48758d3dc88cd2d918b"
+   },
+   {
+    "seed": 1333,
+    "archetype": "bd-discordant",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "13d24adb2b712ff320e534bc379d9edf4b205d8b3409d3b00a23475671ad8506"
+   },
+   {
+    "seed": 1370,
+    "archetype": "normal",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "811546bd9bd1dd79661d24b7dd73dec79273065c7a51bc445d131274c9018b4a"
+   },
+   {
+    "seed": 1407,
+    "archetype": "obstruction",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "d1530d881c5bab7572933f70e8ce831a3a18e06506401f34dde5fb2db5ded3d3"
+   },
+   {
+    "seed": 1444,
+    "archetype": "restriction-parenchymal",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "70755af6ded2e04914bb89c18f8a808dc654cc68a5604dd22f89e3ee70806b70"
+   },
+   {
+    "seed": 1481,
+    "archetype": "restriction-extraparenchymal",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "spirometry",
+    "sha256": "b7bc34d3593219309d5e5cdd989f4d1d731a2642ba18d66864c54ba107da2623"
+   },
+   {
+    "seed": 1518,
+    "archetype": "mixed",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "90a6c07c302b41821c1e5c3a77fa89615b5d5aa7913f9a8ef28ba42133df139b"
+   },
+   {
+    "seed": 1555,
+    "archetype": "nonspecific",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "61371572abac2d9904b8aa452ff34ce443569576a73395417b69413fd9f3c6e0"
+   },
+   {
+    "seed": 1592,
+    "archetype": "low-dlco",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "acdcc87385b54ae5cb70f30462e4877e174fa8e08403b0d106bcf21cc7972831"
+   },
+   {
+    "seed": 1629,
+    "archetype": "anemia",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "4a8fbd4595afa8455a6f5af94f003e39f43c9de74195ad9adff1f27890f1dd22"
+   },
+   {
+    "seed": 1666,
+    "archetype": "obesity-low-erv",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "732928c3414be009b94c10eca45850061464faa86a43e41071a0788c8793cb7f"
+   },
+   {
+    "seed": 1703,
+    "archetype": "bd-discordant",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "5f36cba627e18542379bb9a4d784e9c76e7043740e49cb093dc97ef6116116b5"
+   },
+   {
+    "seed": 1740,
+    "archetype": "normal",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "spirometry",
+    "sha256": "58c3bc78c4d608835d55259f026f164f7e763bd3bf2b71b46bbc4a1a15cba077"
+   },
+   {
+    "seed": 1777,
+    "archetype": "obstruction",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "d99d157d253fa1989e8991f02a670510f744f1d5d86f5f2321c19b055caf8dac"
+   },
+   {
+    "seed": 1814,
+    "archetype": "restriction-parenchymal",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "62461b55dbf1811a69e25ce31763d84f15385ef4acb7b79e90601e19ffd95ac4"
+   },
+   {
+    "seed": 1851,
+    "archetype": "restriction-extraparenchymal",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "f5229504e5d568216099cb7826d9895de76efc469b4a918bd9881019783694bf"
+   },
+   {
+    "seed": 1888,
+    "archetype": "mixed",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "07429401538fa35debc850831299427d8f534604e23fc07262ee82bc7290d6b2"
+   },
+   {
+    "seed": 1925,
+    "archetype": "nonspecific",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "ab1f932475f63815f5818c2f9cd76bbcdf9a128a87432195f315780306a16d74"
+   },
+   {
+    "seed": 1962,
+    "archetype": "low-dlco",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "4dacf5b58fa0db7de61a7c73f7f4be881ecd2de4595d59318a560f7820827a7d"
+   },
+   {
+    "seed": 1999,
+    "archetype": "anemia",
+    "technique": "good",
+    "severity": 1,
+    "panel": "spirometry",
+    "sha256": "de2ff9f7d51167ac60530b091015a2dfd56752a9405a8c2120e29574e3521a6a"
+   },
+   {
+    "seed": 2036,
+    "archetype": "obesity-low-erv",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "84144708ebd4094b36ab51c88bd8164aa49da508ea66c43c1c35a7795373382a"
+   },
+   {
+    "seed": 2073,
+    "archetype": "bd-discordant",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "99e3f03846b549a6435292c8339997f0f450ddb3868f5398d25ac4b0ee1d9407"
+   },
+   {
+    "seed": 2110,
+    "archetype": "normal",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "6976388ba77a3fe775b3b43df0ffc587bc84a7bbb20773c5b505fa8336640a82"
+   },
+   {
+    "seed": 2147,
+    "archetype": "obstruction",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "a18b14fd8742a3e37fdc7801bb49e50425bc4ca2bae21dd3addc1a1227c85460"
+   },
+   {
+    "seed": 2184,
+    "archetype": "restriction-parenchymal",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "0ca5a2780303d54cb20152c1d95f9965ce9ef92257a4bd1552a6aa863c11ee95"
+   },
+   {
+    "seed": 2221,
+    "archetype": "restriction-extraparenchymal",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "0d641ccf59e68d6cd6ec88c28b4208a8f75f01e713001be566ef3469ba5669ad"
+   },
+   {
+    "seed": 2258,
+    "archetype": "mixed",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "spirometry",
+    "sha256": "1232adb70fa43881fb54973590fb2ad6a3b16add7bd8d57f0c7911a244b8eadd"
+   },
+   {
+    "seed": 2295,
+    "archetype": "nonspecific",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "86e767f6213f9883efd478424c216139394d230c8f978c5a20c0d97a31df1d26"
+   },
+   {
+    "seed": 2332,
+    "archetype": "low-dlco",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "6245cb1b2b4309d07844ca09bf03f0b75dbe8a763e63a89d7b38601fdc566a54"
+   },
+   {
+    "seed": 2369,
+    "archetype": "anemia",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "5674e7897d4998f637b7eac8840fd1aee8aa11636db49ce4cf89d1af8c31b229"
+   },
+   {
+    "seed": 2406,
+    "archetype": "obesity-low-erv",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "7496bbc9e38e564da12ae6bc4d43ad3f45a8dce5826e04e24e902818e9f397b5"
+   },
+   {
+    "seed": 2443,
+    "archetype": "bd-discordant",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "5a636d8a2f3f7047481a4e892fb51d5b497732728e72557e140616de4ff0c834"
+   },
+   {
+    "seed": 2480,
+    "archetype": "normal",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "4f8b3e69e49fbe18da2d5192988da5396f6873a0d47cc734423479d24e59be36"
+   },
+   {
+    "seed": 2517,
+    "archetype": "obstruction",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "spirometry",
+    "sha256": "01ed74468285cb366f9a85bd8ebe8cdb1f800388463dfccd1323332c2df8b020"
+   },
+   {
+    "seed": 2554,
+    "archetype": "restriction-parenchymal",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "8dc58f43bcd56ea83037934586d7a64fcddd86e58fc4eae24895d8ef174fa148"
+   },
+   {
+    "seed": 2591,
+    "archetype": "restriction-extraparenchymal",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "fda98487d463921d08e567162932f8b4ef4baa8ae5950d7641dd16c1440d1bb6"
+   },
+   {
+    "seed": 2628,
+    "archetype": "mixed",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "7d7d4844aa53a100b0d77ea1aeb98275e0a7abab6f1a81a53938456468995d00"
+   },
+   {
+    "seed": 2665,
+    "archetype": "nonspecific",
+    "technique": "good",
+    "severity": 1,
+    "panel": "full",
+    "sha256": "cb19007b65064a5ecf9567de2822ced329489716010dfbc538c50cb54666f155"
+   },
+   {
+    "seed": 2702,
+    "archetype": "low-dlco",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "9bbf857ec92bccbca945542ce2ca634618271ccfe864b38eeac9614dd257e01a"
+   },
+   {
+    "seed": 2739,
+    "archetype": "anemia",
+    "technique": "poor",
+    "severity": 3,
+    "panel": "full",
+    "sha256": "e3e590a3af32da098f5fbcade31061ff9d0c3e373a01ae450814976bd0703481"
+   },
+   {
+    "seed": 2776,
+    "archetype": "obesity-low-erv",
+    "technique": "good",
+    "severity": 1,
+    "panel": "spirometry",
+    "sha256": "690c70203084d5746f9f08a4983b51c45508b7d4f3f1733bdf07a08ee712adb6"
+   },
+   {
+    "seed": 2813,
+    "archetype": "bd-discordant",
+    "technique": "fair",
+    "severity": 2,
+    "panel": "full",
+    "sha256": "47f9b7f484fe34def87900a11194dc2892cf87891a28ddd23539a40b1e0c72d2"
    }
   ]
  }

@@ -16,18 +16,19 @@ import { SKILLS } from './codes.js';
 import { otherEquation } from './prepare.js';
 import { hbKnown } from '../app/format.js';
 
-export const ITEM_ORDER = ['pattern', 'severity', 'gradeFev1', 'gradeFvc', 'bronchodilator', 'dlco', 'limitations', 'final', 'sensitivity'];
+export const ITEM_ORDER = ['pattern', 'loop', 'severity', 'gradeFev1', 'gradeFvc', 'bronchodilator', 'dlco', 'limitations', 'final', 'sensitivity'];
 export const SKILL_OF = {
-  pattern: 'pattern', severity: 'severity', gradeFev1: 'quality', gradeFvc: 'quality', bronchodilator: 'bronchodilator', dlco: 'dlco',
+  pattern: 'pattern', loop: 'pattern', severity: 'severity', gradeFev1: 'quality', gradeFvc: 'quality', bronchodilator: 'bronchodilator', dlco: 'dlco',
   limitations: 'limitations', final: 'synthesis', sensitivity: 'equation',
 };
 export const ITEM_NAMES = {
-  pattern: 'Pattern', severity: 'Severity', gradeFev1: 'FEV₁ grade', gradeFvc: 'FVC grade', bronchodilator: 'Bronchodilator', dlco: 'DLCO',
+  pattern: 'Pattern', loop: 'Flow-volume loop', severity: 'Severity', gradeFev1: 'FEV₁ grade', gradeFvc: 'FVC grade', bronchodilator: 'Bronchodilator', dlco: 'DLCO',
   limitations: 'Limitations', final: 'Final interpretation', sensitivity: 'Equation sensitivity',
 };
 
 const STEMS = {
   pattern: ['Which pattern does this report show?', 'What is the physiological pattern on this report?', 'How should the pattern be classified?'],
+  loop: ['What does the contour of the flow-volume loop show?', 'Which limb of the flow-volume loop, if either, is flattened?'],
   severity: ['What is the severity of airflow obstruction, graded from the FEV₁ z-score?', 'Grade the obstruction by the FEV₁ z-score.'],
   gradeFev1: ['What is the quality grade of the FEV₁?', 'Which grade does the FEV₁ earn from the maneuver set?'],
   gradeFvc: ['What is the quality grade of the FVC?', 'Which grade does the FVC earn from the maneuver set?'],
@@ -155,6 +156,7 @@ export const FLAW_TEXT = {
   'wrong-bronchodilator-rule': 'Reports the result of the earlier criterion under the 2022 criterion although the two criteria disagree.',
   'reads-percent-predicted-as-normal-range': 'Classifies by percent of predicted against a fixed 80% line instead of the lower limit of normal.',
   'dlco-unadjusted-for-hb': 'Classifies the DLCO without the hemoglobin adjustment.',
+  'wrong-loop-site': 'Reads the wrong limb of the flow-volume loop as flattened, or reads no plateau where one repeats.',
   'over-diagnoses': 'Names or excludes a disease, which lung function alone cannot establish.',
 };
 
@@ -230,6 +232,7 @@ export function buildItems(prep, ctx) {
   const out = [];
   const want = (id) => skills.includes(SKILL_OF[id]);
   if (want('pattern')) out.push(categorical(prep, 'pattern', seed));
+  if (want('loop') && hasData(c, 'loop')) out.push(categorical(prep, 'loop', seed));
   // Severity is scored only for obstructive patterns; the engine leaves it unscored for mixed disease, so that item is omitted.
   if (want('severity') && !['mixed', 'indeterminate'].includes(prep.a.pattern)) out.push(categorical(prep, 'severity', seed));
   if (want('gradeFev1')) out.push(categorical(prep, 'gradeFev1', seed));

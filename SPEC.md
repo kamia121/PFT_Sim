@@ -18,9 +18,11 @@ Revision 2. This revision replaces the scope memo with an implementable specific
 
 ## Status
 
-Implemented and tested: scaffold; seeded PRNG with named streams; descriptor and URL codec; volume-time curve family; maneuver-set generator with the 2019 acceptability and grading rules; GLI-2012 and GLI Global spirometry reference outputs checked against rspiro; constructive physiology for ten archetypes; encounter scenarios (technologist and intake notes, height estimation, reference sex, smoking, recent medication, quality faults); case assembly; plethysmography and single-breath DLCO tracings; the interpretation engine with 29 fixture cases and a rule-based narrative composer; SVG figures with four-palette export; a lab-style printable report with CSV, TSV and clipboard export; the learner site and a separate quiz and assessment tool (`quiz.html`). `npm test` runs the node tests; the browser harnesses (`benchmarks/ui-smoke.mjs`, `benchmarks/quiz-smoke.mjs`) are run by hand.
+Implemented and tested: scaffold; seeded PRNG with named streams; descriptor and URL codec; volume-time curve family; maneuver-set generator with the 2019 acceptability and grading rules; GLI-2012 and GLI Global spirometry reference outputs checked against rspiro; constructive physiology for eleven archetypes; encounter scenarios (technologist and intake notes, height estimation, reference sex, smoking, recent medication, quality faults); case assembly; plethysmography and single-breath DLCO tracings; the interpretation engine with 29 fixture cases and a rule-based narrative composer; SVG figures with four-palette export; a lab-style printable report with CSV, TSV and clipboard export; the learner site and a separate quiz and assessment tool (`quiz.html`). `npm test` runs the node tests; the browser harnesses (`benchmarks/ui-smoke.mjs`, `benchmarks/quiz-smoke.mjs`) are run by hand.
 
-Not implemented: NHANES III, FEF25-75 references, TLCO in SI units, criteria for children, a server, and a language model for free-text feedback.
+Generator version 6 adds the maximal-flow curve, a recorded forced inspiration, central and upper airway obstruction, and reference values for FEF25-75 and PEF (section “Generator v6”).
+
+Not implemented: NHANES III spirometry other than PEF, TLCO in SI units, criteria for children, a server, and a language model for free-text feedback.
 
 ## Purpose
 
@@ -56,7 +58,7 @@ Lung volumes carry replicate FRC determinations and DLCO carries replicate tests
 
 ### Archetypes
 
-Ten archetypes are implemented (generator version 2). The numbers were compared with published cohorts on 2026-10-20 (`docs/research/archetype-literature.md`; decisions in `docs/archetype-changes.md`; profiles before and after in `docs/verification/archetype-profile-generator-v1.txt` and `-v2.txt`). Each is either anchored to a source or a teaching choice, as marked below, and all remain proposals for physician review. Severity 1 to 3 selects the z band for the defining abnormality: mild (−2.4 to −1.8), moderate (−3.9 to −2.6) and severe (−5.2 to −4.15) for FEV1 in obstruction, TLC in restriction and mixed disease, DLCO in isolated low DLCO and ERV in obesity.
+Eleven archetypes are implemented: ten since generator version 2, and central-airway since version 6. The numbers were compared with published cohorts on 2026-10-20 (`docs/research/archetype-literature.md`; decisions in `docs/archetype-changes.md`; profiles before and after in `docs/verification/archetype-profile-generator-v1.txt` and `-v2.txt`). Each is either anchored to a source or a teaching choice, as marked below, and all remain proposals for physician review. Severity 1 to 3 selects the z band for the defining abnormality: mild (−2.4 to −1.8), moderate (−3.9 to −2.6) and severe (−5.2 to −4.15) for FEV1 in obstruction, TLC in restriction and mixed disease, DLCO in isolated low DLCO and ERV in obesity.
 
 | Archetype | Defining draws | Other draws |
 |---|---|---|
@@ -69,6 +71,7 @@ Ten archetypes are implemented (generator version 2). The numbers were compared 
 | Low DLCO | DLCO z in the severity band | everything else as normal |
 | Anemia | Hb 7.0 to 9.0 g/dL; hemoglobin-adjusted DLCO z −1.0 to 0.5 | measured DLCO is low, adjusted DLCO is normal |
 | Obesity, low ERV | BMI from the severity: 35 to 40, 40 to 46, 46 to 55 (teaching choice); ERV = predicted × (0.2 + 0.8 exp(−0.12 (BMI − 20))) × lognormal noise 0.25, floor 0.12 L (about 31 / 27 / 23 %p; a two-point fit through Jones and Nzekwu and Steier, abstracts only) | TLC mildly low to normal, DLCO not reduced (z −0.8 to 1.6; the literature on DLCO in obesity is mixed) |
+| Central airway (version 6) | normal lungs with a flow ceiling; site drawn from the seed (fixed, variable extrathoracic, variable intrathoracic) | ceiling 0.72 to 0.85, 0.52 to 0.66 or 0.36 to 0.48 of the unobstructed FEF50 for mild, moderate and severe, not below 0.9 L/s (teaching choice) |
 | Bronchodilator, discordant | Obstruction with air trapping (RV/TLC z +1.2 to +4.2, FVC/VC gap 0.10 to 0.18) | Variant from the seed: volume response (FVC rises by 12% to 20% of predicted with little FEV1 change) or technique artifact (FEV1 rises by 12% to 20% of predicted while every post-bronchodilator maneuver stops early, so FVC falls) |
 
 Normal and nonspecific cases may have a bronchodilator study: FEV1 response 3.2 ± 3.3 %p and FVC −0.5 ± 3.1 %p of predicted (SCAPIS never-smokers; the FEV1 SD is set so that the 95th percentile matches their 8.7). Across the archetypes, 25% to 30% of obstructive and 15% to 19% of mixed cases exceed 10% of predicted in FEV1 or FVC (NOVELTY COPD: 18% by the 2022 criterion, 25% by 2005), against 46% and 32% before. Teaching choices without a source: the phenotype mix, the asthma-like response, the bronchodilator-discordant magnitudes, the BMI bands, the Hb range for anemia, RV/TLC and ERV in extraparenchymal restriction, the nonspecific archetype's RV (identity-driven), all truncation SDs, and the practice-mix weights. A technique modifier is applied after the archetype. A poor session degrades the measured values and the recorded quality; it does not change the lungs. The archetype's intended pattern agrees with the engine's key under the anchor equations in at least 93% of cases with good technique (at least 96% for normal and 97% for nonspecific), asserted by a test and not enforced by a filter.
@@ -354,3 +357,47 @@ The restriction puzzler no longer presents normal spirometry as unreliable. It n
 Consultation: Opus 5.5 at high reasoning reviewed the plan. Accepted: set the normal-FEV1 severity question unscored through the existing source gate instead of accepting two mutually exclusive answers; add the visible qualifier to the quiz explanation; use the source's wording for the restriction puzzler; neutralize titles as well as introductions; add the key table and the extra asserts; limit the carboxyhemoglobin edit to the one caveat that asserted the correction was unverified, without claiming a supplementary report line in scenarios that never measure carboxyhemoglobin; update the SPEC statements that replicate DLCO tests are not implemented. Rejected: renaming “adjusted DLCO” to “adjusted reference” in the narrative and report text, because the printed values there are the adjusted measured values and a rename without changing the numbers would make the sentences false; the z-score and percent predicted are identical either way, and the quiz explanation already states the equivalence.
 
 Not changed and open: scoring the carboxyhemoglobin-adjusted reference in the key when carboxyhemoglobin is measured above 2% (a design decision); the VI/VC draw range of 0.70 to 0.86 in the incomplete-inhalation scenario, whose upper end lies in the range the standard accepts when alveolar volume agrees with another maneuver (changing it changes generated cases); anatomic dead space by equation 20 for BMI of 30 kg/m² or more (generator change); the SI repeatability limit of 0.67 mmol/min/kPa, which is compared with values stored in traditional units only if a session is ever built with units set to SI (latent); the DLCO row letters that share the A to F alphabet with the spirometry grades; the “registration-field-changed” puzzler, which omits the standard's statement on biological sex and adds a clause about small adult studies that the reviewing agent could not find in the PDF (page 4 of the journal PDF was not available for a direct check). The ERS license wording for src/reference/NOTICE and a comparison against the official GLI calculator remain open.
+
+## Generator v6: maximal-flow curve, recorded inspiration and central airway obstruction (2026-12-28)
+
+**Why it was changed.** An audit of version 5 found that the expiratory curve gave a normal man a median PEF of 6.4 L/s and a normal woman 5.6 L/s, that FEV1/PEF was above 8 mL per L/min in 95% of normal cases, and that every expiration lasted exactly 12 or 15 s. The ERS/ATS 2022 standard names that ratio above 8 as a sign of central or upper airway obstruction, so normal reports carried a false sign of it. The inspiratory limb was drawn and not measured, so no case could be read for FIF50/FEF50 and no central lesion existed.
+
+### Expiratory curve
+
+`src/core/curve6.js` describes flow after the peak as a power of the volume that remains, with exponent p, and adds a fast compartment when FEV1/FVC is below about 0.6. Flow rises over the time constant r. The curve is solved for the FVC, FEV1 and PEF of the maneuver. PEF is the NHANES III prediction scaled by the FEV1 as a fraction of predicted, raised to an exponent that depends on the archetype, with noise. The expiration ends when the remaining volume meets the plateau criterion, so FET follows from the mechanics. The archetype exponents, the noise and r are teaching choices. Versions 2 to 5 keep their curve, and their 200 case hashes and 2230 plethysmography hashes are unchanged.
+
+### Inspiration
+
+`src/core/inspiratory6.js` records a maximal inspiration after each forced expiration, with FIVC, PIF and FIF50. PIF is centered on 0.62 of the predicted PEF (teaching choice). The FIVC check of the 2019 standard now applies to generated cases. A new fault, a start below TLC, lowers the FVC and leaves an FIVC that exceeds it by more than the limit.
+
+### Central and upper airway obstruction
+
+A ceiling limits flow in expiration, inspiration or both. The findings follow ERS/ATS 2022, Table 6 and the text on central and upper airway obstruction: both limbs flat and FIF50/FEF50 near 1 when fixed, inspiratory limb flat and ratio below 1 when variable extrathoracic, expiratory limb flat and ratio above 1 when variable intrathoracic. The standard requires a repeatable plateau and gives no numerical definition. `src/interpret/loop.js` uses a declared rule: flow within 10% of its highest value over at least 38% of the expired or 50% of the inspired volume, in more than half of at least two readable loops, one of which has a prompt start when the expiratory limb is judged. The rule was set from the simulated loops and is not a clinical criterion. The loop question is scored separately and the ventilatory pattern key is unchanged. FEV1/PEF above 8 is shown as a prompt and never scored, because poor initial effort also raises it.
+
+### Reference values for flows
+
+FEF25-75 uses GLI-2012, from the FEF sheets of the same workbook (`tools/extract-gli-fef.py`). Under GLI Global, which has no FEF25-75 equation, the GLI-2012 composite equation is used and named on the report. PEF uses the NHANES III equation for Caucasian people (Hankinson 1999, Tables 4 and 5; ages 8 to 80), which gives a lower limit and no z-score, and the report says that it is applied to every patient. Neither flow is flagged or used in the key: the 2022 standard calls FEF25-75 highly variable and not specific. FEF25-75, FEF50 and FIF50 are reported from the maneuver with the largest sum of FEV1 and FVC, as the 2019 standard states.
+
+### Numerical check
+
+Forty seeds per row, severity 2 where it applies, good technique, `summary` values. PEF is in L/s as the 5th, 50th and 95th percentiles.
+
+| Archetype | PEF, men | PEF, women | Median PEF, % predicted | FEV1/PEF above 8 | Median FET, s |
+|---|---|---|---|---|---|
+| Normal | 6.2 / 9.7 / 11.9 | 3.7 / 5.9 / 8.0 | 100 | 25% | 7.0 |
+| Obstruction | 2.8 / 5.3 / 7.3 | 1.3 / 2.8 / 4.2 | 56 | 0% | 14.1 |
+| Restriction, parenchymal | 5.5 / 7.0 / 9.3 | 3.1 / 4.6 / 6.1 | 78 | 0% | 5.9 |
+| Restriction, extraparenchymal | 2.9 / 4.6 / 6.0 | 1.7 / 2.7 / 4.2 | 48 | 45% | 5.6 |
+| Central airway | 2.0 / 4.1 / 9.7 | 1.0 / 2.9 / 8.1 | 45 | 68% | 7.5 |
+
+With good technique the loop rule named the generated site in 119 of 120 central-airway cases and left one unread. With fair technique it named the site in 91, left 29 unread and named no wrong site. In 320 normal, obstructive and restrictive cases it reported no plateau in 282 and left 38 unread. Before a prompt start was required, one obstructive case with slow starts was misread as intrathoracic obstruction. The PEF equation was checked by hand for a man of 30 years and 177 cm (10.18 L/s, lower limit 7.89) and a woman of 70 years and 163 cm (5.67 and 3.95). FEF25-75 and PEF have not been compared with `rspiro`, because the R session was not available. That comparison remains open.
+
+### Consultation
+
+An Opus reviewer at high effort, run through the agent tool and not pinned to version 5.5, read the audit and the plan before the code was written. Accepted: the fast compartment, PEF targets by archetype, FET from the plateau, the archetype with ceilings and recorded inspiration, a separate loop question, FEV1/PEF as a prompt only, unflagged FEF25-75 and PEF references, a predicted loop that uses the predicted PEF, and flows from the maneuver with the largest FEV1 plus FVC. Modified: the curve is solved again for each maneuver with PEF scaled to FEV1, where the reviewer proposed one fixed shape; a cough lowers the FEV1 target and leaves PEF; and the ceiling is a fraction of the unobstructed FEF50.
+
+Gemini reviewed the wording of the method page and the result explanations. Edits that changed the meaning were not taken, among them a statement that FEV1 grades restriction (the 2024 clarification uses TLC) and a sentence that softened the limit on calibration.
+
+### Limits
+
+The mix and degree of central lesions, the PIF fraction, the ceilings and the archetype PEF exponents have no published source here. Mucus, tidal flow limitation and lesions that change with posture or effort are not simulated. Raised airway resistance in central lesions is a teaching value.

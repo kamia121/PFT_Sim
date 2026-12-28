@@ -29,6 +29,7 @@
  * the same 0.85 L and 1.3 s for its tidal breaths), the 2 L/s-per-L aspect is from ATS/ERS 2019 and Culver 2017.
  */
 import { solveCurve, volume, flow, peakFlow } from '../../core/curve.js';
+import { solveCurve6, plateauTime } from '../../core/curve6.js';
 import { shapeFor, durationFor } from '../../core/case.js';
 import { sampleExpiration } from '../../core/inspiratory.js';
 import { faultWording } from '../../core/quality.js';
@@ -39,7 +40,7 @@ import { maneuverTrace, bestIndex, isAcceptable } from './traces.js';
 
 export const SET_LABEL = { pre: 'Pre-bronchodilator', post: 'Post-bronchodilator' };
 const SET_SHORT = { pre: 'Pre', post: 'Post' };
-const EQUATION = { GLI2012: 'GLI-2012', GLIglobal: 'GLI Global 2022', GLI2021vol: 'GLI-2021 volumes', GLI2017tlco: 'GLI-2017 TLCO', NHANES3: 'NHANES III' };
+const EQUATION = { GLI2012: 'GLI-2012', GLIglobal: 'GLI Global 2022', GLI2021vol: 'GLI-2021 volumes', GLI2017tlco: 'GLI-2017 TLCO', NHANES3: 'NHANES III', NHANES3pef: 'NHANES III' };
 export const equationLabel = (id) => EQUATION[id] ?? id;
 
 /** Tidal breathing of the tidal loop. Values are teaching choices, not measurements. */
@@ -78,6 +79,15 @@ export function predictedCurve(interp) {
   if (!ok(m?.fvc) || !ok(m?.fev1)) return null;
   const fvc = m.fvc.predicted, fev1 = m.fev1.predicted;
   if (!(fev1 < fvc)) return null;
+  const flowPef = interp.flows?.pef;
+  if (ok(flowPef)) {
+    // Version 6: the three predicted points fix the curve.
+    let c6 = solveCurve6({ fvc, fev1, pef: flowPef.predicted, r: 0.035, T: 8 }).curve;
+    c6 = solveCurve6({ fvc, fev1, pef: flowPef.predicted, r: 0.035, T: Math.min(plateauTime(c6) + 1, 15) }).curve;
+    const s6 = sampleExpiration({ volume, flow }, c6, c6.T);
+    const pts6 = [['FEV1', m.fev1], ['FVC', m.fvc], ['PEF', flowPef]].map(([name, x]) => ({ name, equationId: x.equationId, fallback: x.matched === false }));
+    return { points: pts6, equationIds: [...new Set(pts6.map((p) => p.equationId))], fvc, fev1, pef: peakFlow(c6).pef, pefFromEquation: true, t: s6.t, v: s6.v, f: s6.f };
+  }
   const ratio = fev1 / fvc;
   const T = durationFor(ratio), r = 0.04;
   let k = shapeFor(ratio);

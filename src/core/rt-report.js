@@ -67,10 +67,10 @@ const FLAWED_FRACTION = { good: 0, fair: 0.15, poor: 0.35 };
 const ACCURATE_NAMES_POOR_EFFORT = 0.4;
 /** Project threshold: a grade of D or worse is poor quality (the optimistic type and the effort word use it). */
 const POOR_GRADES = ['D', 'E', 'U', 'F'];
-/** Project threshold: a peak flow under 3 L/s is treated as low when deciding whether a poor-effort statement is plausible (no PEF reference is coded). */
+/** Project threshold: a peak flow under 3 L/s is treated as low when deciding whether a poor-effort statement is plausible (a fixed value, not the PEF reference). */
 const LOW_PEF_L_PER_S = 3;
-/** Archetypes in which a low peak flow is disease and not effort (airflow obstruction; respiratory-muscle weakness). */
-const LOW_PEF_ARCHETYPES = ['obstruction', 'mixed', 'bd-discordant', 'restriction-extraparenchymal'];
+/** Archetypes in which a low peak flow is disease and not effort (airflow obstruction, central or peripheral; respiratory-muscle weakness). */
+const LOW_PEF_ARCHETYPES = ['obstruction', 'mixed', 'bd-discordant', 'restriction-extraparenchymal', 'central-airway'];
 
 /**
  * Faults a grading routine cannot see in the flow-time data it is given (teaching model, not a claim about any vendor; which faults a
@@ -206,7 +206,7 @@ const word = (t) => (t ? (t.acceptable ? 'acceptable' : 'not-acceptable') : null
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Canonical order of the fault ids a displayed maneuver can carry. */
-export const FAULT_ORDER = ['cough', 'glottic-closure', 'early-termination', 'no-plateau', 'slow-start', 'leak', 'mouthpiece-obstruction', 'pause-at-TLC'];
+export const FAULT_ORDER = ['cough', 'glottic-closure', 'early-termination', 'no-plateau', 'slow-start', 'leak', 'mouthpiece-obstruction', 'pause-at-TLC', 'start-below-tlc'];
 
 /**
  * Fault ids behind the reasons a maneuver is unacceptable. A reason of quality.js maps to the generator's fault id; the two
@@ -224,6 +224,7 @@ export function displayedFaults(m, e) {
     else if (r === 'leak') out.add('leak');
     else if (r.startsWith('tongue or teeth')) out.add('mouthpiece-obstruction');
     else if (r.startsWith('pause at total lung capacity')) out.add('pause-at-TLC');
+    else if (r.startsWith('post-expiratory FIVC')) out.add('start-below-tlc');
     else if (r === 'back-extrapolated volume above limit') out.add('slow-start');
     else if (r === 'no end-of-forced-expiration indicator') out.add(has('early-termination') ? 'early-termination' : has('glottic-closure') ? 'glottic-closure' : 'no-plateau');
   }

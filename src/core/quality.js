@@ -22,6 +22,7 @@ export const FAULT_LABELS = {
   'submaximal-effort': 'submaximal effort',
   'no-plateau': 'no plateau at end of expiration',
   'zero-flow-error': 'incorrect zero-flow setting',
+  'start-below-tlc': 'incomplete inspiration before the blow',
 };
 /** Phrases for the technologist comment of a maneuver set ("<phrase> (maneuver 2)"). */
 export const FAULT_TEXT = {
@@ -36,6 +37,7 @@ export const FAULT_TEXT = {
   'submaximal-effort': 'submaximal effort',
   'no-plateau': 'expiration stopped before a plateau',
   'zero-flow-error': 'incorrect zero-flow setting',
+  'start-below-tlc': 'incomplete inspiration before the blow, so that the inspired volume afterward exceeds the FVC',
 };
 /** Short wording for the per-maneuver table. */
 export const FAULT_SHORT = {
@@ -50,6 +52,7 @@ export const FAULT_SHORT = {
   'submaximal-effort': 'submaximal effort',
   'no-plateau': 'no plateau',
   'zero-flow-error': 'zero-flow error',
+  'start-below-tlc': 'incomplete inspiration',
 };
 /** @param {string} id @param {'text'|'short'|'label'} [form] readable wording for a fault id; an unknown id is spelled out, not printed raw */
 export function faultWording(id, form = 'text') {

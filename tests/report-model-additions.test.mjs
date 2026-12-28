@@ -13,21 +13,24 @@ const HEAVY = [
   { seed: 33, archetype: 'restriction-parenchymal', technique: 'poor', scenarioLevel: 'heavy' },
 ];
 
-test('FEF25-75 is printed with no reference, from the set value; every maneuver carries one', () => {
+test('FEF25-75 and PEF are printed with their reference and no flag, from the reported maneuver; every maneuver carries one', () => {
   for (const input of SAMPLE_INPUTS) {
     const { model, c } = makeModel(input);
     const r = row(table(model, 'spirometry'), 'fef2575');
     assert.ok(r, `fef2575 row for ${JSON.stringify(input)}`);
     assert.equal(r.unit, 'L/s');
     assert.equal(r.dp, 2);
-    assert.deepEqual([r.lln, r.z, r.pct], [null, null, null], 'no reference value, z-score or percent predicted');
+    assert.ok([r.lln, r.z, r.pct].every(Number.isFinite), 'GLI-2012 reference');
+    assert.equal(r.noFlag, true);
+    const pef = row(table(model, 'spirometry'), 'pef');
+    assert.equal(pef.z, null, 'NHANES III gives a lower limit and no z-score');
+    assert.equal(pef.noFlag, true);
     for (const set of [c.spirometry.pre, c.spirometry.post].filter(Boolean)) for (const m of set.maneuvers) assert.ok(Number.isFinite(m.fef2575) && m.fef2575 > 0);
-    // The reported value is the largest among the maneuvers acceptable for FVC (else usable), as the case summary states.
-    const pool = (set) => { const ev = set.summary.evaluations; const a = set.maneuvers.filter((_, i) => ev[i].fvc.acceptable); return a.length ? a : set.maneuvers.filter((_, i) => ev[i].fvc.usable); };
-    assert.equal(r.pre, Number(Math.max(...pool(c.spirometry.pre).map((m) => m.fef2575)).toFixed(2)));
+    // ATS/ERS 2019: the flows of the maneuver with the largest sum of FEV1 and FVC.
+    assert.equal(r.pre, Number(c.spirometry.pre.maneuvers[c.spirometry.pre.summary.bestIndex].fef2575.toFixed(2)));
     if (c.spirometry.post) {
-      assert.equal(r.post, Number(Math.max(...pool(c.spirometry.post).map((m) => m.fef2575)).toFixed(2)));
-      assert.deepEqual([r.postZ, r.postPct, r.change, r.changePct, r.changePctPred], [null, null, null, null, null]);
+      assert.equal(r.post, Number(c.spirometry.post.maneuvers[c.spirometry.post.summary.bestIndex].fef2575.toFixed(2)));
+      assert.deepEqual([r.change, r.changePct, r.changePctPred], [null, null, null]);
     }
   }
   const { model } = makeModel(SAMPLE_INPUTS[0]);

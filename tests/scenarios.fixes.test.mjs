@@ -8,7 +8,8 @@ import { loadDatasets } from '../src/reference/load.js';
 import { buildCase as buildCaseV2 } from '../src/core/case.js';
 // Preserve the legacy v2 scenario arithmetic contract; v3 measurement selection is tested separately.
 const buildCase = (input, ds) => buildCaseV2({ v: 2, ...input }, ds);
-import { ARCHETYPES, TECHNIQUE_LEVELS, resolveDescriptor } from '../src/core/descriptor.js';
+const ARCHETYPES = archetypesOf(2);
+import { archetypesOf, TECHNIQUE_LEVELS, resolveDescriptor } from '../src/core/descriptor.js';
 import { DLCO_MODEL } from '../src/core/dlco-trace.js';
 import { ALL_FAULT_IDS } from '../src/core/maneuver.js';
 import { FAULT_LABELS, FAULT_TEXT, FAULT_SHORT, faultWording } from '../src/core/quality.js';

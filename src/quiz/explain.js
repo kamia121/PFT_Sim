@@ -5,7 +5,7 @@
  * Values appear in tables, not in prose, and nothing here advises treatment.
  */
 import { esc, num, MEASURES, EQUATION_NAMES, hbKnown, hbLow } from '../app/format.js';
-import { PATTERN_TEXT, DLCO_TEXT, BD_TEXT, GRADE_TEXT, LOW_ERV_TEXT, bdArtifactText } from '../app/explain.js';
+import { PATTERN_TEXT, LOOP_TEXT, DLCO_TEXT, BD_TEXT, GRADE_TEXT, LOW_ERV_TEXT, bdArtifactText } from '../app/explain.js';
 import { label as answerLabel, OTHER_EQUATION_LABEL } from '../app/answers.js';
 import { PATTERNS } from '../interpret/interpret.js';
 import * as R from '../app/render.js';
@@ -62,7 +62,7 @@ function explainGrade(item, prep, result, opts) {
   const rule = which === 'fev1'
     ? 'The FEV₁ is judged on its own: a maneuver counts toward the FEV₁ grade when its back-extrapolated volume is at or below 5% of the FVC or 0.100 L, whichever is greater, and there is no cough or glottic closure in the first second.'
     : 'The FVC is judged on its own: a maneuver counts toward the FVC grade when its back-extrapolated volume is within the same limit, there is no glottic closure at any time, and expiration ended with a plateau, a forced expiratory time of at least 15 s, or an FVC within 0.150 L of the largest FVC in the set.';
-  return `<p>${esc(rule)} BEV and plateau equality follow the inclusive 2019 Table 7 convention; adjacent prose uses strict comparisons. A confirmed maximal post-expiratory FIVC exceeding FVC by more than the larger of 0.100 L or 5% of FVC invalidates acceptability of both values, while preserving potential usability. A missing or display-only inspiratory observation is not assessed and does not alone invalidate ordinary spirometry. The grade then depends on how many acceptable maneuvers exist and how far apart the two largest values lie, because repeatability is the check that the patient could reproduce the result.</p><p>Grade <strong>${g}</strong>: ${esc(GRADE_TEXT[g])}</p>
+  return `<p>${esc(rule)} A maximal inspiration after the forced expiration checks that the maneuver began at full inflation. If this FIVC exceeds the FVC by more than 0.100 L or 5% of the FVC, whichever is larger, FEV₁ and FVC from that maneuver are not acceptable but may still be usable. A maneuver without a recorded inspiration is not rejected for that reason alone. The grade then depends on how many acceptable maneuvers exist and how far apart the two largest values lie, because repeatability is the check that the patient could reproduce the result.</p><p>Grade <strong>${g}</strong>: ${esc(GRADE_TEXT[g])}</p>
     <details><summary>Acceptability of each maneuver</summary>${R.renderManeuvers(prep.caseData.spirometry.pre, 'Pre-bronchodilator maneuvers with acceptability', { revealed: true, id: `${opts.idPrefix}key-maneuvers-${which}` })}</details>`;
 }
 
@@ -128,7 +128,9 @@ function explainSensitivity(item, prep) {
   return `<p>${esc(correctText)}</p>${zTable(prep, ['fev1', 'fvc', 'fev1_fvc'], 'Spirometry under both equations')}<h4>Why the other factors do not explain it</h4><ul>${lines}</ul>`;
 }
 
-const EXPLAINERS = { pattern: explainPattern, severity: explainSeverity, gradeFev1: explainGrade, gradeFvc: explainGrade, bronchodilator: explainBd, dlco: explainDlco, limitations: explainLimitations, final: explainFinal, sensitivity: explainSensitivity };
+const explainLoop = (item, prep) => paras(LOOP_TEXT[prep.a.key.loop] ?? []) + R.renderLoopMetrics(prep.caseData);
+
+const EXPLAINERS = { pattern: explainPattern, loop: explainLoop, severity: explainSeverity, gradeFev1: explainGrade, gradeFvc: explainGrade, bronchodilator: explainBd, dlco: explainDlco, limitations: explainLimitations, final: explainFinal, sensitivity: explainSensitivity };
 
 const show = (item, v) => (Array.isArray(v) ? (v.length ? v.map((x) => esc(optLabel(item, x))).join('; ') : '—') : esc(optLabel(item, v)));
 

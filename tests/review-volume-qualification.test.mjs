@@ -56,12 +56,11 @@ test('high TLC with high RV/TLC remains possible, not a completed Table 7 classi
   }
 });
 
-test('method distinguishes prior transcription and archived spline agreement from printed-table verification', () => {
+test('method separates agreement with the workbooks from a check against the official calculator', () => {
   const html = renderMethod(2);
-  assert.match(html, /coefficients match the project’s prior coefficient transcription/);
-  assert.match(html, /spline arrays match the archived lookup workbooks/);
+  assert.match(html, /stored reference coefficients match the published GLI workbooks/);
   assert.doesNotMatch(html, /equations match the printed tables/);
-  assert.match(html, /do not independently verify the printed coefficient tables/);
+  assert.match(html, /not been compared with the output of the official GLI calculator/);
 });
 
 const maneuver = (fvc, extra = {}) => ({ fvc, fev1: fvc - 0.4, pef: 5, fef2575: 2, fet: 7, bev: 0.01, plateau: 0.01, coughFirstSecond: false, glottisClosedAt: null, ...extra });
@@ -75,7 +74,7 @@ test('BEV equality uses the documented inclusive Table 7 convention at both bran
   const grade = c.report.grades.fev1;
   const quizFeedback = feedbackHtml({ id: 'gradeFev1', options: [{ id: grade, label: grade }], key: { correct: grade } }, { caseData: c }, { status: 'correct', score: 1, response: grade });
   assert.match(quizFeedback, /back-extrapolated volume is at or below 5%/);
-  assert.match(quizFeedback, /inclusive 2019 Table 7 convention; adjacent prose uses strict comparisons/);
+  assert.match(quizFeedback, /not rejected for that reason alone/);
   for (const [fvc, limit] of [[1.5, 0.1], [4, 0.2]]) {
     for (const [offset, acceptable] of [[-1e-10, true], [0, true], [1e-10, false]]) {
       const q = evaluateManeuver(maneuver(fvc, { bev: limit + offset }));
