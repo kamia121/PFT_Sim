@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ds, resolveReference, interpret, buildCase } from './helpers/rt-cases.mjs';
-import { solveCurve6, volume6, flow6, peakFlow6, withCeiling, plateauTime } from '../src/core/curve6.js';
+import { solveCurve6, volume6, flow6, peakFlow6, withCeiling, withHesitation, plateauTime } from '../src/core/curve6.js';
 import { backExtrapolation } from '../src/core/curve.js';
 import { pefReference } from '../src/reference/nhanes3-pef.js';
 import { classifyLoop } from '../src/interpret/loop.js';
@@ -46,6 +46,36 @@ test('a flow ceiling flattens the start of the expiration and lowers PEF more th
   const fev1 = (x) => volume6(x, backExtrapolation(x).t0 + 1);
   assert.ok(fev1(c) / fev1(base) > 1.5 * (peakFlow6(c).pef / peakFlow6(base).pef));
   assert.ok(index({ fev1: fev1(c), pef: peakFlow6(c).pef }) <= 1000 / 60 + 0.1, 'FEV1 in one second cannot exceed PEF times one second');
+});
+
+test('a hesitant start gives the asked back-extrapolated volume, keeps the FVC and never exceeds the flow of the same lung', () => {
+  const timeAt = (c, v) => { let lo = 0, hi = c.T; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (volume6(c, m) < v) lo = m; else hi = m; } return lo; };
+  for (const [fvc, fev1, pef, ceiling] of [[5, 4, 9.5], [4, 1.9, 4.5], [3, 1.45, 3.2], [2.3, 1.9, 6.5], [5, 4, 9.5, 3]]) for (const k of [0.8, 1.5, 2.2]) {
+    const lung = solveCurve6({ fvc, fev1, pef, r: 0.035, T: 12 }).curve, base = ceiling ? withCeiling(lung, { flow: ceiling }) : lung;
+    const bev = k * Math.max(0.1, 0.05 * fvc), c = withHesitation(base, { bev, seconds: 0.6, rise: 0.05 });
+    assert.ok(Math.abs(backExtrapolation(c).bev - bev) < 0.005, `BEV ${backExtrapolation(c).bev} for ${bev}`);
+    assert.ok(Math.abs(volume6(c, c.T) - fvc) < 0.003, `FVC ${volume6(c, c.T)}`);
+    assert.ok(peakFlow6(c).pef < peakFlow6(base).pef);
+    for (let v = 0.05; v < 0.95; v += 0.05) assert.ok(flow6(c, timeAt(c, v * fvc)) <= flow6(base, timeAt(base, v * fvc)) * (1 + 1e-6), `flow at ${v}`);
+    for (let t = 0.05, h = 1e-4; t < 3; t += 0.13) assert.ok(Math.abs((volume6(c, t + h) - volume6(c, t - h)) / (2 * h) - flow6(c, t)) < 0.02 * peakFlow6(c).pef, `flow is the slope of volume at ${t}`);
+  }
+});
+
+test('slow starts exceed the 2019 limit in obstruction as in normal lungs and leave the FEV1 near that of the clean blows', () => {
+  for (const archetype of ['normal', 'obstruction', 'mixed']) {
+    const ratio = [], change = [];
+    for (const c of sample(archetype, 30, { technique: 'fair' })) {
+      const ms = c.spirometry.pre.maneuvers, clean = ms.filter((m) => !m.faults.length).map((m) => m.fev1);
+      for (const m of ms) {
+        if (!m.faults.includes('slow-start')) continue;
+        ratio.push(m.bev / Math.max(0.1, 0.05 * m.fvc));
+        if (m.faults.length === 1 && clean.length) change.push(m.fev1 / quantile(clean, 0.5) - 1);
+      }
+    }
+    assert.ok(ratio.length > 10 && Math.min(...ratio) > 0.65, `${archetype}: lowest BEV ${Math.min(...ratio)} of the limit`);
+    assert.ok(ratio.filter((x) => x > 1).length / ratio.length > 0.5, archetype);
+    assert.ok(Math.abs(quantile(change, 0.5)) < 0.03, `${archetype}: median FEV1 change ${quantile(change, 0.5)}`);
+  }
 });
 
 test('normal adults have a peak flow near the NHANES III prediction and FEV1/PEF is below 8 in most', () => {

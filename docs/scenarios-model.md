@@ -55,7 +55,7 @@ A case with no scenarios carries the same shape with empty values.
 | mouthpiece-obstruction | FEV1 × 0.78 to 0.92, FVC × 0.90 to 0.98, slower start | same | S1 criterion; loop shape from memory |
 | pause-at-TLC | pause 3.5 to 6.5 s, FEV1 × 0.88 to 0.95, FVC × 0.97 to 1, slower start | FEV1 not acceptable when the pause exceeds 2 s | S1 text (keep the pause to 2 s or less); not a Table 7 row, so this is a simulator rule |
 | submaximal-effort | set-wide, scenario dependent. `qs-submaximal-effort`: start time r raised to 0.16 to 0.30 s (late, rounded, lower peak; PEF falls most), FEV1 × 0.93 to 0.98 (relatively effort independent after the peak), FVC × 0.90 to 0.97, or × 0.98 to 1.06 in obstructive archetypes (less airway compression with a gentler blow). The `coop-*`, myocardial infarction and pain scenarios keep their older multipliers (not revised) | none: effort cannot be seen from one maneuver | S1, S25 |
-| slow-start | rounder, delayed rise solved so the back-extrapolated volume exceeds 1.3 times the 2019 limit | existing BEV rule | S1 Table 7 |
+| slow-start | rounder, delayed rise solved so the back-extrapolated volume exceeds 1.3 times the 2019 limit; in generator version 6 a leak before the blast (SPEC.md, "Hesitant starts") | existing BEV rule | S1 Table 7 |
 | no-plateau | stopped at 5 to 9 s while flow persists | existing end-of-forced-expiration rule | S1 |
 | decline | FEV1 × (1 − p·i) for blow i, p 0.05 to 0.08, FVC at half that rate; testing stops below 80% of the first FEV1 and does not stop on grade A | none | S1 (80% rule) |
 
