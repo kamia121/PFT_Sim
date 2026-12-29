@@ -153,3 +153,14 @@ test('FEF25-75 and PEF are printed for reading and never enter the key', () => {
   changed.flows = Object.fromEntries(Object.entries(changed.flows).map(([k, v]) => [k, typeof v === 'number' ? v * 0.3 : v]));
   assert.deepEqual(interpret(changed, resolveReference).key, a.key);
 });
+
+test('after a slow start the glottis closes after the blast has begun, and the first second counts from time zero', () => {
+  let n = 0;
+  for (const archetype of ['normal', 'obstruction', 'mixed']) for (const c of sample(archetype, 30, { technique: 'poor' })) for (const m of c.spirometry.pre.maneuvers) {
+    if (!m.faults.includes('slow-start') || !m.faults.includes('glottic-closure')) continue;
+    n++;
+    assert.ok(m.closedAfterZero >= 0.5 && Math.abs(m.glottisClosedAt - m.t0 - m.closedAfterZero) < 1e-9, `closed ${m.closedAfterZero} s after time zero`);
+    assert.ok(m.fvc > 2 * m.bev, `FVC ${m.fvc} against a BEV of ${m.bev}`);
+  }
+  assert.ok(n >= 5, `${n} blows`);
+});

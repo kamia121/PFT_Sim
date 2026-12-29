@@ -164,13 +164,16 @@ export function generateManeuvers6(seed, { fvc, fev1, flow: fl, technique, prefi
       }
       curve = slow;
     }
+    // After a leak the times of an early stop and of a glottic closure count from time zero, not from the first gas that escaped.
+    const zero = st.bevOfLimit === null ? 0 : backExtrapolation(curve).t0;
     let tStop = curve.T;
-    if (st.stopFraction < Infinity) tStop = Math.min(tStop, Math.max(1.6, st.stopFraction * Math.min(plateauTime(curve), curve.T)));
+    if (st.stopFraction < Infinity) tStop = Math.min(tStop, Math.max(zero + 1.6, st.stopFraction * Math.min(plateauTime(curve), curve.T)));
     if (st.glottisClosedAt !== null) {
-      st.glottisClosedAt = Math.min(st.glottisClosedAt, 0.8 * tStop);
+      st.glottisClosedAt = zero + Math.min(st.glottisClosedAt, 0.8 * (tStop - zero));
       tStop = st.glottisClosedAt;
     }
     const row = tabulate(curve, tStop, faults, st.glottisClosedAt);
+    if (zero > 0 && st.glottisClosedAt !== null) row.closedAfterZero = st.glottisClosedAt - zero;
     if (st.pauseSeconds !== null) row.pauseSeconds = st.pauseSeconds;
     const inspiratory = recordInspiration({ fvc: row.fvc, faults, belowTlcBy: st.belowTlc ? Math.max(fvc - st.fvcT, 0) : 0, pif: fl.pif, ceiling: ceilingInsp }, createStream(seed, `v6-${prefix}-inspiration-${i}`));
     maneuvers.push({ ...row, fif50: inspiratory.fif50, inspiratory, curve, index: i });

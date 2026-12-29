@@ -175,6 +175,25 @@ export const CAVEAT_PARAPHRASE = {
   'pleth-thermal-drift': 'thermal drift makes the FRC unstable, so the RV and TLC carry extra uncertainty',
   'pleth-ic-short-tlc-low': 'a linked maneuver that does not reach total lung capacity lowers IC, VC and TLC, so a low TLC may be a technique artifact',
 };
+
+/**
+ * Clauses for a report without a bronchodilator comparison: no post-bronchodilator set was recorded, or the baseline FEV1 and FVC
+ * were not reportable, so there is no increment for the caveat to qualify. Ids not listed read the same in both situations.
+ */
+const PARAPHRASE_WITHOUT_COMPARISON = {
+  'saba-baseline-raised': 'a short-acting beta-agonist taken inside its withholding window can raise the baseline FEV1 and FVC',
+  'saba-deviation-recorded': 'the drug, dose and time of the last inhaler dose are recorded as a deviation from the preparation list',
+  'laba-baseline-raised': 'a long-acting beta-agonist taken inside its withholding window leaves the airways partly dilated and can raise the baseline FEV1 and FVC',
+  'lama-baseline-raised': 'a long-acting antimuscarinic taken inside its withholding window lowers vagal tone in the airways and can raise the baseline FEV1 and FVC',
+  'on-treatment-context': 'the study was done on the usual maintenance medication, so baseline airflow reflects it',
+  'caffeine-small-bronchodilation': 'caffeine relaxes airway smooth muscle weakly and could raise the baseline FEV1 slightly, mainly when obstruction is near the limit',
+  'post-bd-set-small': 'the second set of maneuvers has too few blows for a high grade and has no baseline to be compared with',
+  'bd-timing-short': 'the second set of maneuvers was started before the protocol wait and has no baseline to be compared with',
+  'bd-effort-artifact': 'effort differed between the two sets of maneuvers, and the first set gives no baseline for a comparison',
+};
+
+/** The clause the narrative states for a caveat id, or undefined for an unknown id. */
+export const caveatClause = (id, hasComparison) => (hasComparison ? undefined : PARAPHRASE_WITHOUT_COMPARISON[id]) ?? CAVEAT_PARAPHRASE[id];
 const GENERIC_CAVEAT = 'a limitation recorded for this session qualifies the result';
 
 // ---------------------------------------------------------------------------------------------
@@ -303,10 +322,10 @@ T('p-prism',
   (p) => `${cap(p.low)} ${p.relL} with a preserved FEV1/FVC ratio, consistent with preserved-ratio spirometric impairment${sev(p)}.`,
   (p) => `The ratio is preserved while ${p.low} ${p.relL}, consistent with preserved-ratio spirometric impairment${sev(p)}.`,
   (p) => `A low vital capacity or first-second volume with a preserved ratio is consistent with preserved-ratio spirometric impairment${sev(p)}, where ${p.low} ${p.relL}.`);
-T('p-indeterminate',
-  () => 'No FEV1 or FVC could be reported from this session, so no pattern can be assigned and the study cannot be interpreted.',
-  () => 'The session yielded no reportable FEV1 or FVC, and the study cannot be interpreted.',
-  () => 'Because no usable FEV1 or FVC was obtained, the study cannot be interpreted and no pattern is assigned.');
+T('p-indeterminate', // p.none: what the session did not yield; p.partial: one of the two volumes is reportable
+  (p) => `No ${p.none} could be reported from this session${p.partial}, so no pattern can be assigned and the ${p.study} cannot be interpreted.`,
+  (p) => `The session yielded no reportable ${p.none}${p.partial}, and the ${p.study} cannot be interpreted.`,
+  (p) => `Because no usable ${p.none} was obtained${p.partial}, the ${p.study} cannot be interpreted and no pattern is assigned.`);
 T('p-claim', // data-free pattern statement used by distractors that assert a pattern the values do not show
   (p) => `Expiratory airflow and lung volume are altered, and the findings are consistent with ${p.noun}${sev(p)}.`,
   (p) => `The spirometric findings are consistent with ${p.noun}${sev(p)}.`,
@@ -618,7 +637,7 @@ function makeContext(caseData, interp, cmp, { finalCaveats = true } = {}) {
     const text = String(c?.text ?? '').trim();
     if (!text) continue;
     const noEffect = CAVEAT_NO_EFFECT.test(text);
-    const clause = CAVEAT_PARAPHRASE[c.id] ?? (noEffect ? 'an item recorded for this session' : GENERIC_CAVEAT);
+    const clause = caveatClause(c.id, hasBd) ?? (noEffect ? 'an item recorded for this session' : GENERIC_CAVEAT);
     if (noEffect) caveats.noEffect.push(caveatCore(clause));
     else (c.weight === 'major' ? caveats.major : caveats.minor).push(clause);
   }
@@ -705,7 +724,7 @@ function patternSentence(ctx, P, claim, sevState, skipNear = false) {
     const l = lowSpirometry(ctx);
     s = P(id === 'prism' ? 'p-prism' : 'p-nonspecific', { low: l.low, relL: `${l.verb} ${l.rel}`, sev: sevText });
   } else {
-    s = ctx.interp.patternReason === 'reference-unavailable' ? 'The spirometric pattern cannot be interpreted because a required reference is unavailable; measured values and independently interpretable components are preserved.' : P('p-indeterminate', {});
+    s = ctx.interp.patternReason === 'reference-unavailable' ? 'The spirometric pattern cannot be interpreted because a required reference is unavailable; measured values and independently interpretable components are preserved.' : P('p-indeterminate', missingSpirometry(ctx));
   }
   const extra = [];
   if (!claim.synthetic && (id === 'obstruction' || id === 'obstruction-low-fvc') && ctx.has('fvc') && ctx.m.fvc.label === 'low') {
@@ -717,6 +736,14 @@ function patternSentence(ctx, P, claim, sevState, skipNear = false) {
     if (near.length) extra.push(P('p-near-limit', { list: list(near.map((k) => ctx.mz(k))), plural: near.length > 1 }));
   }
   return extra.length ? `${s.replace(/\.$/, '')}; ${extra.join('; ')}.` : s;
+}
+
+/** Which spirometric volume is missing when no pattern can be assigned. One missing volume also removes the ratio. */
+function missingSpirometry(ctx) {
+  const fev1 = ctx.has('fev1'), fvc = ctx.has('fvc');
+  return fev1 === fvc
+    ? { none: 'FEV1 or FVC', partial: '', study: 'study' }
+    : { none: fev1 ? 'FVC' : 'FEV1', partial: ' and the FEV1/FVC ratio is therefore unavailable', study: 'spirometry' };
 }
 
 function airTrappingFragment(ctx, P) {
@@ -1307,7 +1334,7 @@ export function composeNarrative({ caseData, interp, cmp = null, seed = 0, force
   push('volumes', 'Lung volumes', volumesSection(ctx, P));
   if (ctx.hasDlco) push('dlco', 'Diffusing capacity', dlcoSection(ctx, P));
   if (ctx.bd) push('bronchodilator', 'Bronchodilator response', bronchodilatorSection(ctx, P));
-  if (ctx.cmp && ctx.has('fev1')) push('sensitivity', 'Sensitivity to the reference equation', sensitivitySection(ctx, P));
+  if (ctx.cmp && (ctx.has('fev1') || ctx.has('fvc'))) push('sensitivity', 'Sensitivity to the reference equation', sensitivitySection(ctx, P));
   push('limitations', 'Limitations', limitationsSection(ctx, P));
 
   const limits = interp.flags.filter((f) => ['volume-measurement-limited', 'dlco-measurement-limited'].includes(f.id));

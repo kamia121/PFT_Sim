@@ -77,6 +77,7 @@ export function faultWording(id, form = 'text') {
  * @property {number} plateau volume change over the last second (L)
  * @property {boolean} coughFirstSecond
  * @property {number|null} glottisClosedAt time of glottic closure (s), or null
+ * @property {number} [closedAfterZero] the same closure counted from time zero (s), recorded when a leak precedes the blast
  * @property {{fivc: number, recorded: boolean, maximal: boolean, afterEofe: boolean}} [inspiratory] explicit acquired observation; plotting-only data do not qualify
  * @property {boolean} [zeroFlowError] explicitly assessed zero-flow fault; no automated detector is implied
  * @property {string[]} [faults] fault ids recorded by the generator (leak, mouthpiece-obstruction, ...)
@@ -114,8 +115,10 @@ export function evaluateManeuver(m, maxFvcInSet = null) {
   // Values agree, equality does not; see S.boundaryConventions and the exact-boundary tests.
   const bevLimit = Math.max(S.bevFractionOfFvc.value * m.fvc, S.bevAbsoluteLiters.value);
   const bevBad = !atMost(m.bev, bevLimit);
-  const closureFirstSecond = m.glottisClosedAt !== null && m.glottisClosedAt < 1;
-  const closureLater = m.glottisClosedAt !== null && m.glottisClosedAt >= 1;
+  // The first second counts from time zero, which a leak before the blast moves (closedAfterZero is recorded for such blows).
+  const closedAt = m.glottisClosedAt === null ? null : m.closedAfterZero ?? m.glottisClosedAt;
+  const closureFirstSecond = closedAt !== null && closedAt < 1;
+  const closureLater = closedAt !== null && closedAt >= 1;
 
   // An explicitly assessed fault; no waveform-based detector is claimed (2019 Table 7).
   const zeroFlowBad = m.zeroFlowError === true || m.faults?.includes('zero-flow-error');

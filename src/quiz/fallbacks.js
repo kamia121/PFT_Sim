@@ -204,7 +204,7 @@ export function renderClaims(k, v = 0) {
     mixed: V(['The FEV₁/FVC ratio and the TLC are both below their lower limits of normal, which defines mixed obstruction and restriction.', 'Both the FEV₁/FVC ratio and TLC are below their lower limits, so the pattern is mixed obstruction and restriction.'], v),
     nonspecific: V(['The FEV₁/FVC ratio is preserved and FVC or FEV₁ is low, while TLC is not below its lower limit; this is a nonspecific pattern rather than restriction.', 'A low FVC or FEV₁ with a preserved FEV₁/FVC ratio and a TLC that is not below its lower limit is a nonspecific pattern rather than restriction.'], v),
     prism: V(['The FEV₁/FVC ratio is preserved with a low FVC or FEV₁, and no lung volumes were measured; TLC is needed to distinguish restriction from a nonspecific pattern.', 'This is preserved-ratio impaired spirometry; without a measured TLC, restriction is possible but not established.'], v),
-    indeterminate: k.patternReferenceUnavailable ? 'The spirometric pattern cannot be classified because required reference limits are unavailable; the measured values and independently interpretable components can still be reported.' : 'No usable maneuver was recorded, so the study cannot be interpreted.',
+    indeterminate: k.patternReferenceUnavailable ? 'The spirometric pattern cannot be classified because required reference limits are unavailable; the measured values and independently interpretable components can still be reported.' : 'The FEV₁, the FVC or both could not be reported, so no pattern can be assigned.',
   }[k.pattern];
   s.push(text);
   if (k.dlco && !['pending', 'unavailable'].includes(k.dlcoSession)) {
@@ -232,7 +232,7 @@ const WRONG_PATTERN = {
   mixed: [['obstruction', 'Omits the restrictive component although the TLC is below its lower limit.'], ['restriction', 'Omits the obstruction although the FEV₁/FVC ratio is below its lower limit.']],
   nonspecific: [['restriction', 'Asserts restriction although the TLC is not below its lower limit.']],
   prism: [['restriction', 'Asserts restriction without a measured TLC.'], ['normal', 'Calls the study normal although the FVC or FEV₁ is low.']],
-  indeterminate: [['normal', 'Interprets a study with no usable maneuver.']],
+  indeterminate: [['normal', 'Assigns a pattern although the FEV₁, the FVC or both could not be reported.']],
 };
 
 /**

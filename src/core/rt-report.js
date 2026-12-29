@@ -316,7 +316,8 @@ function softwareStated(c, truth) {
   return {
     pre: softwareGrades(c.spirometry.pre),
     post: truth.post ? softwareGrades(c.spirometry.post) : null,
-    dlco: word(softwareDlco(c)),
+    // Without a graded single-breath test the software reports the same absence as the truth, so it adds no difference of its own.
+    dlco: word(c.dlcoTrace?.grade ? softwareDlco(c) : truth.dlco),
     pleth: word(truth.pleth),
   };
 }
