@@ -144,8 +144,10 @@ export function generateManeuvers6(seed, { fvc, fev1, flow: fl, technique, prefi
       }
     }
     const targets = { fvc: st.fvcT, fev1: Math.min(st.fev1T, 0.985 * st.fvcT), pef: st.pefT };
+    let near = best;
     const lung = (fev1) => {
-      const c = curveToPlateau({ ...targets, fev1 }, st.r, margin, cap - (st.leak ?? 0), best.T, best);
+      const c = curveToPlateau({ ...targets, fev1 }, st.r, margin, cap - (st.leak ?? 0), near.T, near);
+      near = c;
       return ceilingExp === null ? c : withCeiling(c, { flow: ceilingExp * Math.exp(0.02 * ceilNoise), transient: fl.ceiling.transient });
     };
     let curve = lung(targets.fev1);

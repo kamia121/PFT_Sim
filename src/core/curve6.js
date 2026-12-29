@@ -16,7 +16,8 @@
  *
  * A hesitant start is a small leak of air before the blast. Flow is a fraction g(t) of the flow that the same lung gives at the same
  * exhaled volume: g = e (t / d)^2 during the leak (0 <= t <= d), then g = 1 - (1 - e) exp(-(t - d) / m). The curve runs through its own time u
- * at the rate du/dt = g, so flow never exceeds the maximal flow at any volume and the FEV1 follows from the curve (withHesitation).
+ * at the rate du/dt = g, so the FEV1 follows from the curve and, without a fast compartment, flow never exceeds the maximal flow at any
+ * volume (withHesitation). In obstruction part of the fast compartment waits for the blast (`delayed`), so a lower peak remains.
  *
  * No source gives this parameterization; it is a construction chosen to reproduce the published PEF and FEF25-75 values
  * (SPEC.md, Generator v6). The parameter bounds are simulator choices.
@@ -89,12 +90,34 @@ function effort(c, t) {
   return [(e * d) / 3 + (t - d) - (1 - e) * m * (1 - x), 1 - (1 - e) * x];
 }
 
+/**
+ * Part of the fast compartment that a leak leaves in the lung for the blast: at most this share of it, and at most this fraction of the
+ * volume scale A. Both are fitted, not measured: they bring the fall in peak flow toward that of recorded slow blows while flow at a given
+ * volume stays near that of the prompt blow (SPEC.md, Hesitant starts).
+ */
+const HELD_SHARE = 0.65, HELD_VOLUME = 0.03;
+/**
+ * A blow after a leak in obstruction, [volume, flow]. Part of the fast compartment waits for the blast and the rest of the lung empties along
+ * the hesitant time. Once the held gas is out, the flow at every volume is that of the same lung without the leak.
+ */
+function delayed(c, t) {
+  const [u, g] = effort(c, t), { d, m } = c.hesitation, s = u > 0 ? sOf(u, c.r) : 0, ds = g * dsOf(Math.max(u, 0), c.r), late = Math.max(0, t - d);
+  const [y, dy] = powerLaw(s, c.q, c.p), held = Math.min(HELD_SHARE, HELD_VOLUME / c.w), early = (1 - held) * Math.exp(-c.kf * s), blast = held * Math.exp(-c.kf * sOf(late, m));
+  return [
+    c.A * ((1 - c.w) * (1 - y) + c.w * (1 - early - blast)),
+    c.A * ((1 - c.w) * dy * ds + c.w * c.kf * (early * ds + blast * dsOf(late, m))),
+  ];
+}
+const isDelayed = (c) => c.hesitation && c.w > 0 && !c.ceiling;
+
 export function volume6(c, t) {
   if (t <= 0) return 0;
+  if (isDelayed(c)) return delayed(c, Math.min(t, c.T))[0];
   return open(c, openTime(c, effort(c, Math.min(t, c.T))[0]))[0];
 }
 export function flow6(c, t) {
   if (t <= 0 || t > c.T) return 0;
+  if (isDelayed(c)) return delayed(c, t)[1];
   const [u, g] = effort(c, t), [v, f] = open(c, openTime(c, u));
   return g * (c.ceiling ? f / stretch(f, ceilingAt(c.ceiling, v)) : f);
 }
@@ -113,8 +136,15 @@ const golden = (fn, lo, hi, n) => {
 export function peakFlow6(c) {
   if (!c.ceiling && !c.hesitation) { const t = golden((x) => flow6(c, x), 0, Math.min(2, c.T, 12 * c.r + 0.05), 28); return { t, pef: flow6(c, t) }; }
   let best = 0.01, fBest = 0;
-  const step = 0.01, end = Math.min(2 + (c.hesitation?.d ?? 0), c.T);
-  for (let t = step; t <= end; t += step) { const f = flow6(c, t); if (f > fBest) { fBest = f; best = t; } }
+  const step = 0.01, look = (t) => { const f = flow6(c, t); if (f > fBest) { fBest = f; best = t; } };
+  const h = c.hesitation;
+  if (!h) for (let t = step; t <= Math.min(2, c.T); t += step) look(t);
+  else {
+    // Flow rises throughout the leak except in a lung that empties faster than the leak grows, and the blast develops within a few m.
+    for (let k = 1; k <= 12; k++) look((h.d * k) / 12);
+    for (let t = h.d + step; t <= Math.min(h.d + 10 * h.m, c.T); t += step) look(t);
+    if (best < h.d) { const from = Math.max(0, best - h.d / 12); for (let t = from; t <= best + h.d / 12; t += step) look(t); }
+  }
   const t = golden((x) => flow6(c, x), Math.max(0, best - step), Math.min(c.T, best + step), 30);
   return { t, pef: flow6(c, t) };
 }
@@ -223,7 +253,11 @@ const LEAK_MAX = 0.8;
  */
 export function withHesitation(c, { bev, seconds, rise }) {
   let d = seconds;
-  const make = (e) => ({ ...c, T: c.T + d * (1 - e / 3) + (1 - e) * rise, hesitation: { e, d, m: rise } });
+  const make = (e) => {
+    const x = { ...c, T: c.T + d * (1 - e / 3) + (1 - e) * rise, hesitation: { e, d, m: rise } };
+    if (c.ceiling) tables.set(x, table(c)); // the lung's own time table does not depend on the leak
+    return x;
+  };
   const err = (e) => { const x = make(e), { t, pef } = peakFlow6(x); return volume6(x, Math.max(0, t - volume6(x, t) / pef)) - bev; };
   // A stronger leak first raises the back-extrapolated volume and then turns into the blast, so the root is bracketed from below.
   for (let i = 0; i < 5; i++, d *= 1.4) {

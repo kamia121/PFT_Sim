@@ -20,3 +20,4 @@ benchmarks/*.txt
 
 # Output of the airflow study.
 research/airflow-model/out/
+research/nhanes-slow-starts/data/
