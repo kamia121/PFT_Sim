@@ -5,7 +5,7 @@
 import { ARCHETYPES } from '../core/descriptor.js';
 import { shuffled } from './shuffle.js';
 
-export const PRACTICE_MIX = [['normal', 14], ['obstruction', 22], ['restriction-parenchymal', 10], ['restriction-extraparenchymal', 6], ['mixed', 8], ['nonspecific', 8], ['low-dlco', 7], ['anemia', 4], ['obesity-low-erv', 7], ['bd-discordant', 8]];
+export const PRACTICE_MIX = [['normal', 14], ['obstruction', 22], ['restriction-parenchymal', 10], ['restriction-extraparenchymal', 6], ['mixed', 8], ['nonspecific', 8], ['low-dlco', 7], ['anemia', 4], ['obesity-low-erv', 7], ['bd-discordant', 8], ['central-airway', 8]];
 export const TECHNIQUE_NAMES = ['good', 'fair', 'poor'];
 export const PANEL_NAMES = ['full', 'spirometry'];
 

@@ -218,7 +218,8 @@ test('600 random cases: final statements agree with the key, name the caveats an
     const text = allText(n);
     for (const re of BANNED_PHRASES) assert.ok(!re.test(text), `${label}: banned ${re}`);
     for (const a of ARCHETYPES.filter((a) => a.includes('-'))) assert.ok(!text.includes(a), `${label}: archetype ${a}`);
-    if (c.groundTruth.phenotype) assert.ok(!new RegExp(`\\b${c.groundTruth.phenotype}\\b`, 'i').test(text), `${label}: phenotype`);
+    // The site of a central lesion is read from the loop, so the statement names it.
+    if (c.groundTruth.phenotype && !c.report.loop?.id.includes(c.groundTruth.phenotype)) assert.ok(!new RegExp(`\\b${c.groundTruth.phenotype}\\b`, 'i').test(text), `${label}: phenotype`);
     assert.ok(!/\b(clearly|markedly|definitely|unequivocally|severely)\b/i.test(text), `${label}: intensifier`);
     if (c.scenario?.height) assert.ok(!text.includes(`${c.scenario.height.trueCm} cm`), `${label}: true height disclosed`);
     for (const d of c.scenario?.decoyCaveats ?? []) assert.ok(!text.includes(d.text) && !text.includes(caveatCore(d.text)), `${label}: decoy caveat stated`);
@@ -366,6 +367,13 @@ function assertContradicts(x, d, correctFacts) {
       assert.ok(f.includes('diagnosis'), why);
       assert.ok(!correctFacts.includes('diagnosis'), why);
       break;
+    case 'wrong-loop-site': {
+      const said = f.filter((t) => t.startsWith('loop:')), right = correctFacts.filter((t) => t.startsWith('loop:'));
+      assert.deepEqual(right, [`loop:${key.loop}`], why);
+      assert.equal(said.length, 1, why);
+      assert.notEqual(said[0], right[0], why);
+      break;
+    }
     default:
       assert.fail(`unknown flaw ${d.flaw}`);
   }

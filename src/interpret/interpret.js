@@ -70,6 +70,8 @@ const VOLS = ['tlc', 'rv', 'rv_tlc', 'vc', 'frc', 'erv', 'ic'];
  * @property {{ tlc: number, rv: number, vc: number, frc: number, erv: number, ic: number }|null} volumes liters
  * @property {{ dlcoAdjusted: number, va: number }|null} dlco DLCO already corrected for hemoglobin (mL/min/mmHg), VA in liters
  * @property {{ fev1: string, fvc: string, postFev1?: string, postFvc?: string }} grades
+ * @property {{ pef: number|null, fef2575: number|null, post: { pef: number|null, fef2575: number|null }|null }} [flows] L/s; generator version 6
+ * @property {{ id: string }} [loop] contour of the flow-volume loop (loop.js); its id is copied into key.loop
  * @property {string[]} [caveatIds] ids of the scenario caveats a careful interpreter states; copied into key.caveatIds
  */
 
@@ -205,8 +207,12 @@ export function interpret(report, resolve, spirometryEquation = 'GLIglobal', opt
   const also = opts.generatorKey ? [] : severityAlso(severity);
   if (also.length) key.severityAlso = also;
   if (report.caveatIds?.length) key.caveatIds = [...new Set(report.caveatIds)].sort();
+  if (report.loop) key.loop = report.loop.id;
+  // Reference values of the flows are printed beside the measured ones. They carry no label, because neither flow classifies (ERS/ATS 2022).
+  const flowRef = (o) => Object.fromEntries(['pef', 'fef2575'].filter((k) => Number.isFinite(o?.[k])).map((k) => [k, { ...resolve(k, { ...patient, measured: o[k] }, spirometryEquation), value: o[k] }]));
+  const flows = report.flows && !opts.generatorKey ? { ...flowRef(report.flows), post: report.flows.post ? flowRef(report.flows.post) : null } : null;
   const patternReason = pattern === 'indeterminate' && SPIRO.some((k) => m[k]?.available === false) ? 'reference-unavailable' : null;
-  return { spirometryEquation, measures, pattern, ...(patternReason ? { patternReason } : {}), patternLabel: PATTERNS[pattern], flags, severity, bd, dlco, qualityLimited: limited, key };
+  return { spirometryEquation, measures, pattern, ...(patternReason ? { patternReason } : {}), patternLabel: PATTERNS[pattern], flags, severity, bd, dlco, qualityLimited: limited, ...(flows ? { flows } : {}), key };
 }
 
 function tlcFlag(m, k) { return m[k] && m[k].available !== false && m[k].label === 'high'; }

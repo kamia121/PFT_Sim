@@ -160,7 +160,7 @@ test('flow-volume: a post-bronchodilator set is overlaid in the second color wit
     const svg = FIGURES['flow-volume'].render(data, { palette: PALETTES.dark });
     assert.match(svg, /Pre-bronchodilator/);
     assert.match(svg, /Post-bronchodilator/);
-    assert.match(svg, /Predicted, constructed from FEV1 and FVC \(GLI Global 2022\)/);
+    assert.match(svg, /Predicted, constructed from FEV1, FVC and PEF \(GLI Global 2022; NHANES III(?:, fallback)?\)/);
     assert.ok(!/LLN|lower limit/i.test(svg), 'no lower-limit loop is drawn');
     assert.ok(svg.includes(`stroke="${PALETTES.dark.second}"`));
     const vt = FIGURES['volume-time'].render(FIGURES['volume-time'].dataFor(cd), { palette: PALETTES.dark });

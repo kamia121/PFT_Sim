@@ -46,6 +46,8 @@ export function conciseSummary({ caseData, interp, cmp = null, caveats = { major
   if (interp.flags.some((f) => f.id === 'air-trapping')) extra.push('possible air trapping');
   if (interp.dlco && interp.dlco.category !== 'normal') extra.push(`${interp.dlco.category} DLCO`);
   if (interp.bd?.rule2022.significant) extra.push('a significant bronchodilator response');
+  const LOOP = { fixed: 'a plateau of both limbs of the loop (fixed central or upper airway obstruction)', 'variable-extrathoracic': 'a plateau of the inspiratory limb (variable extrathoracic obstruction)', 'variable-intrathoracic': 'a plateau of the expiratory limb (variable intrathoracic obstruction)' };
+  if (LOOP[interp.key?.loop]) extra.unshift(LOOP[interp.key.loop]);
   const joined = extra.length > 1 ? `${extra.slice(0, -1).join(', ')} and ${extra[extra.length - 1]}` : extra[0];
   let impression = `${head}${extra.length ? `${sev?.scored || sev?.notGraded ? ',' : ''} with ${joined}` : ''}.`;
   if (interp.dlco?.category === 'normal' && interp.pattern !== 'indeterminate') impression += ' DLCO normal.';
@@ -80,6 +82,9 @@ export function conciseSummary({ caseData, interp, cmp = null, caveats = { major
 
   else if (interp.pattern !== 'normal' && interp.pattern !== 'indeterminate') spText += ' Severity not graded for this pattern.';
   if (spText) lines.push({ label: 'Spirometry', text: spText.trim() });
+
+  const sum = caseData.spirometry?.pre?.summary;
+  if (LOOP[interp.key?.loop] && sum?.fif50 && sum?.fef50) lines.push({ label: 'Flow-volume loop', text: `FIF₅₀/FEF₅₀ ${(sum.fif50 / sum.fef50).toFixed(2)}; FEV₁/PEF ${((1000 * sum.fev1) / (60 * sum.pef)).toFixed(1)} mL per L/min (above 8 suggests central or upper airway obstruction).` });
 
   // Lung volumes.
   if (has('tlc')) {

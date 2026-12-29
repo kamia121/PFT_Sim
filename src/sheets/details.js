@@ -72,6 +72,7 @@ function maneuverTable(model, caseData, which, { showGrades, grades }) {
     { key: 'ratio', label: 'FEV1/FVC', dp: 3 },
     { key: 'pef', label: 'PEF', unit: 'L/s', dp: 1 },
     { key: 'fef2575', label: 'FEF25-75', unit: 'L/s', dp: 2 },
+    ...(caseData.report.loop ? [{ key: 'fef50', label: 'FEF50', unit: 'L/s', dp: 2 }, { key: 'fif50', label: 'FIF50', unit: 'L/s', dp: 2 }] : []),
     { key: 'fet', label: 'FET', unit: 's', dp: 1 },
     { key: 'bev', label: 'BEV', unit: 'L', dp: 3 },
     ...(showGrades ? [{ key: 'fev1ok', label: 'FEV1 accept.', align: 'left' }, { key: 'fvcok', label: 'FVC accept.', align: 'left' }, { key: 'notmet', label: 'Criteria not met', align: 'left' }] : []),
@@ -80,7 +81,7 @@ function maneuverTable(model, caseData, which, { showGrades, grades }) {
   const rows = src.rows.map((r, i) => {
     const m = set.maneuvers[i], ev = set.summary.evaluations[i];
     return {
-      id: `${which}-${r.id}`, index: r.index, fvc: r.fvc, fev1: r.fev1, ratio: round(m.fev1 / m.fvc, 3), pef: r.pef, fef2575: round(m.fef2575, 2), fet: r.fet, bev: r.bev,
+      id: `${which}-${r.id}`, index: r.index, fvc: r.fvc, fev1: r.fev1, ratio: round(m.fev1 / m.fvc, 3), pef: r.pef, fef2575: round(m.fef2575, 2), ...(caseData.report.loop ? { fef50: round(m.fef50, 2), fif50: round(m.fif50, 2) } : {}), fet: r.fet, bev: r.bev,
       ...(showGrades ? { fev1ok: ev.fev1.acceptable ? YES : NO, fvcok: ev.fvc.acceptable ? YES : NO, notmet: joinReasons(ev) } : {}),
       comment: r.comment,
     };

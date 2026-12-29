@@ -12,8 +12,8 @@ import { identityDescriptors, frozenView } from '../tests/helpers/pleth-identity
 const sha = (x) => createHash('sha256').update(x).digest('hex');
 const root = new URL('../tests/fixtures/', import.meta.url);
 const ds = await loadDatasets();
-const provenance = 'Reviewed generator v2-v5 behavior after source-backed interpretation corrections, linked pleth v3, replicate DLCO v4, Jones–Meade v5 and explicit FIVC assessment metadata. Historical hashes are retained; old cross-version identity failures are not reclassified as historical passes. These locks do not validate clinical models or GLI outputs.';
-const scenario = { provenance, numericDecimalPlaces: SNAPSHOT_DECIMAL_PLACES, originalFixtureSha256: sha(await fs.readFile(new URL('baseline-case-hashes.json',root))), versions: Object.fromEntries([2,3,4,5].map(v=>[v,BASELINE_DESCRIPTORS.map(d=>({...d,sha256:regressionCaseHash(buildCase({...d,v},ds))}))])) };
+const provenance = 'Reviewed generator v2-v6 behavior after source-backed interpretation corrections, linked pleth v3, replicate DLCO v4, Jones–Meade v5, the maximal-flow curve with recorded inspiration of v6 and explicit FIVC assessment metadata. Historical hashes are retained; old cross-version identity failures are not reclassified as historical passes. These locks do not validate clinical models or GLI outputs.';
+const scenario = { provenance, numericDecimalPlaces: SNAPSHOT_DECIMAL_PLACES, originalFixtureSha256: sha(await fs.readFile(new URL('baseline-case-hashes.json',root))), versions: Object.fromEntries([2,3,4,5,6].map(v=>[v,BASELINE_DESCRIPTORS.map(d=>({...d,sha256:regressionCaseHash(buildCase({...d,v},ds))}))])) };
 const descriptors=identityDescriptors();
 const pleth = { provenance, numericDecimalPlaces: SNAPSHOT_DECIMAL_PLACES, originalFixtureSha256: sha(await fs.readFile(new URL('pleth-identity-hashes.json',root))), generatorVersion:5,n:descriptors.length,hashes:descriptors.map(d=>regressionHash(frozenView(buildCase({...d,v:5},ds)))) };
 if (process.argv.includes('--write')) {

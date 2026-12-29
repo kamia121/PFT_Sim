@@ -8,7 +8,8 @@ import { loadDatasets } from '../src/reference/load.js';
 import { buildCase as buildCaseV2 } from '../src/core/case.js';
 // Preserve the legacy v2 scenario arithmetic contract; v3 measurement selection is tested separately.
 const buildCase = (input, ds) => buildCaseV2({ v: 2, ...input }, ds);
-import { ARCHETYPES, TECHNIQUE_LEVELS, resolveDescriptor } from '../src/core/descriptor.js';
+const ARCHETYPES = archetypesOf(2);
+import { archetypesOf, TECHNIQUE_LEVELS, resolveDescriptor } from '../src/core/descriptor.js';
 import { DLCO_MODEL } from '../src/core/dlco-trace.js';
 import { ALL_FAULT_IDS } from '../src/core/maneuver.js';
 import { FAULT_LABELS, FAULT_TEXT, FAULT_SHORT, faultWording } from '../src/core/quality.js';
@@ -291,9 +292,10 @@ test('every fault id the generator can emit has readable wording in all three ta
 
 test('smaller overstatements are corrected in the scenario text', () => {
   const caveat = (id) => SCENARIOS.flatMap((s) => s.caveats).find((c) => c.id === id)?.text ?? assert.fail(`no caveat ${id}`);
-  // Slow start: the direction of the FEV1 error is not fixed.
+  // Slow start: the ATS/ERS 2019 statement says that a large BEV usually results in an erroneously high FEV1, and Table 7 rejects both variables.
   const slow = caveat('slow-start-bev-fev1-unusable');
-  assert.ok(!/inflate|hides? obstruction/.test(slow) && /no fixed direction/.test(slow));
+  assert.match(slow, /neither the FEV1 nor the FVC is acceptable or usable/);
+  assert.match(slow, /usually makes the FEV1 erroneously high/);
   assert.equal(SCENARIOS.flatMap((s) => s.caveats).some((c) => c.id === 'slow-start-bev-hides-obstruction'), false);
   // Anxiety: technique and disease are not exclusive.
   const anx = caveat('anxiety-variable-effort');

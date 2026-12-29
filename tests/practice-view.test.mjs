@@ -142,7 +142,7 @@ test('feedback: every item with status and note, a quality section, and the deta
   const responses = [['pattern', 'normal'], [challengeField('grade-fev1-pre'), 'F']].reduce((r, [name, value]) => applyChange(r, { name, value }), emptyResponses());
   const ctx = makeCtx(CASES.poor, { qualityChallenge: true, stage: 3, responses });
   const fb = ctx.feedback;
-  assert.equal(fb.rows.length, 4 + ctx.items.length);
+  assert.equal(fb.rows.length, 5 + ctx.items.length);
   const byId = Object.fromEntries(fb.rows.map((r) => [r.id, r]));
   assert.equal(byId.pattern.status, ctx.interp.key.pattern === 'normal' ? 'correct' : byId.pattern.status);
   assert.equal(byId['grade-fev1-pre'].status, 'incorrect');
@@ -197,7 +197,7 @@ test('the practice page works with no technologist report: structured questions 
   assert.doesNotMatch(html, /Test quality<\/h3>/);
   assert.match(html, /<legend>Pattern<\/legend>/);
   const fb = buildFeedback({ caseData: ctx.caseData, interp: ctx.interp, interpOther: ctx.interpOther, equation: 'GLIglobal', responses: emptyResponses(), items: [], scoreChallenge: null, rt: null });
-  assert.equal(fb.rows.length, 4);
+  assert.equal(fb.rows.length, 5);
   assert.equal(fb.quality, null);
   assert.equal(fb.detailsLine, null);
   const revealed = renderPractice({ ...ctx, rt: null, items: [], stage: 3, scored: false, feedback: fb, vis: fallbackVisibility({ qualityChallenge: false, stage: 3 }) });

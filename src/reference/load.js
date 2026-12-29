@@ -1,5 +1,5 @@
 /** Loads the GLI datasets in the browser (fetch) or in Node (fs). */
-const FILES = { GLI2012: 'gli2012.json', GLIglobal: 'gli_global.json', GLI2021vol: 'gli_volumes.json', GLI2017tlco: 'gli_tlco.json' };
+const FILES = { GLI2012: 'gli2012.json', GLIglobal: 'gli_global.json', GLI2021vol: 'gli_volumes.json', GLI2017tlco: 'gli_tlco.json', GLI2012fef: 'gli2012_fef.json' };
 
 export async function loadDatasets() {
   const out = {};

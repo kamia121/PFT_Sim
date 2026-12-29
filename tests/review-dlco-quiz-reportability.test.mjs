@@ -17,7 +17,7 @@ for(const [name,fixture] of [['unavailable',()=>make({scenarioIds:['dlco-valsalv
 }
 test('fallback preserves qualified diffusion and lung-volume reporting without conflating spirometry quality',()=>{
  const c=make({technique:'poor'}),items=buildItems(prepare(c),ctx),final=text(items);assert.equal(c.report.dlcoQuality.status,'qualified');assert.ok(['C','D','E','U'].includes(c.pleth.grade));
- assert.match(final,/diffusion values require qualification/);assert.match(final,/lung volumes require qualification/);assert.doesNotMatch(final,/gas.transfer fall within|gas.transfer measurements.*within/);
+ assert.match(final,/diffusing capacity values require qualification/);assert.match(final,/lung volumes require qualification/);assert.doesNotMatch(final,/gas.transfer fall within|gas.transfer measurements.*within/);
 });
 test('categorical answer keys remain available across source-backed normal and failed cases',()=>{
  for(const seed of [1,3,11,26])for(const technique of ['good','poor']){const {items}=build({v:4,seed,archetype:'normal',technique});for(const i of items.filter(i=>i.type==='single'&&!['final','sensitivity'].includes(i.id)))assert.ok(i.options.some(o=>o.id===i.key.correct),`${seed}/${technique}/${i.id}`);}

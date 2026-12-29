@@ -18,6 +18,7 @@ export const PATTERN_LABELS = {
   anemia: 'Anemia (hemoglobin-corrected DLCO)',
   'obesity-low-erv': 'Obesity (low ERV and FRC)',
   'bd-discordant': 'Discordant bronchodilator response',
+  'central-airway': 'Central or upper airway obstruction (flattened loop)',
 };
 
 export const ISSUE_LABELS = {

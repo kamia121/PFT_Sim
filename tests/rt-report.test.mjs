@@ -101,7 +101,7 @@ const FAIL_NAMES = ['deterministic', 'a function of the descriptor', 'shape', 'l
 for (const name of FAIL_NAMES) test(`3000 cases: ${name}`, () => assert.equal(log.report(name), ''));
 
 test('the sample covers post-bronchodilator, DLCO and plethysmography cases', () => {
-  assert.equal(seen.cases, 3000);
+  assert.equal(seen.cases, 300 * 11);
   assert.ok(seen.post > 500 && seen.dlco > 2000 && seen.pleth > 2000, `post ${seen.post}, dlco ${seen.dlco}, pleth ${seen.pleth}`);
 });
 

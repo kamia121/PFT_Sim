@@ -645,7 +645,7 @@ try {
     check(!page.url().includes('qc=1') && /already shown the grades and the statement/.test(await page.locator('#status').innerText()), 'Q3: the disclosure lock holds after a basic release');
     // The quiz states its scope.
     await page.goto(`${base}quiz.html`);
-    check(/Scope: the quiz asks the FEV₁ and FVC quality grades as items of their own/.test(await page.locator('#quiz-scope').innerText()), 'Q3: the quiz states its scope');
+    check(/Scope: the quiz asks for the FEV₁ and FVC quality grades as separate items/.test(await page.locator('#quiz-scope').innerText()), 'Q3: the quiz states its scope');
   }
 
   check(problems.length === 0, `no console or page errors${problems.length ? ': ' + problems.slice(0, 3).join(' | ') : ''}`);

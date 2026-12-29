@@ -56,12 +56,11 @@ test('high TLC with high RV/TLC remains possible, not a completed Table 7 classi
   }
 });
 
-test('method distinguishes prior transcription and archived spline agreement from printed-table verification', () => {
+test('method separates agreement with the workbooks from a check against the official calculator', () => {
   const html = renderMethod(2);
-  assert.match(html, /coefficients match the project’s prior coefficient transcription/);
-  assert.match(html, /spline arrays match the archived lookup workbooks/);
+  assert.match(html, /stored reference coefficients match the published GLI workbooks/);
   assert.doesNotMatch(html, /equations match the printed tables/);
-  assert.match(html, /do not independently verify the printed coefficient tables/);
+  assert.match(html, /not been compared with the output of the official GLI calculator/);
 });
 
 const maneuver = (fvc, extra = {}) => ({ fvc, fev1: fvc - 0.4, pef: 5, fef2575: 2, fet: 7, bev: 0.01, plateau: 0.01, coughFirstSecond: false, glottisClosedAt: null, ...extra });
@@ -69,13 +68,13 @@ test('BEV equality uses the documented inclusive Table 7 convention at both bran
   assert.match(SPIROMETRY_2019.boundaryConventions.bev, /Table 7 prints ≤ while prose prints </);
   const c = buildCase({ seed: 2, archetype: 'normal', technique: 'good' }, ds);
   const feedback = buildChallenges(c, { rt: buildRtReport(c) }).find((i) => i.id === 'acceptableManeuversPre').why;
-  assert.match(feedback, /back-extrapolated volume at or below the larger/);
+  assert.match(feedback, /back-extrapolated volume \(BEV\) at or below 5% of the FVC or 0\.100 L, whichever is greater/);
   assert.match(feedback, /Table 7 includes equality for BEV and the 0.025 L plateau limit, while adjacent prose uses strict comparisons/);
   assert.doesNotMatch(feedback, /volume below the larger/);
   const grade = c.report.grades.fev1;
   const quizFeedback = feedbackHtml({ id: 'gradeFev1', options: [{ id: grade, label: grade }], key: { correct: grade } }, { caseData: c }, { status: 'correct', score: 1, response: grade });
-  assert.match(quizFeedback, /back-extrapolated volume is at or below 5%/);
-  assert.match(quizFeedback, /inclusive 2019 Table 7 convention; adjacent prose uses strict comparisons/);
+  assert.match(quizFeedback, /back-extrapolated volume at or below 5%/);
+  assert.match(quizFeedback, /not rejected for that reason alone/);
   for (const [fvc, limit] of [[1.5, 0.1], [4, 0.2]]) {
     for (const [offset, acceptable] of [[-1e-10, true], [0, true], [1e-10, false]]) {
       const q = evaluateManeuver(maneuver(fvc, { bev: limit + offset }));
@@ -134,7 +133,7 @@ test('pause-at-TLC explanation agrees with acceptable maneuvers and coaching war
   assert.ok(affected);
   const text = c.scenario.caveats.find((x) => x.id === 'pause-at-tlc').text;
   assert.match(text, /prompts coaching and review/);
-  assert.match(text, /pause alone does not make the affected FEV1 unacceptable under Table 7/);
+  assert.match(text, /pause alone does not make FEV1 unacceptable under Table 7/);
   assert.doesNotMatch(text, /affected FEV1 is not acceptable/);
 });
 
@@ -147,11 +146,11 @@ test('pleth feedback distinguishes a qualifying subset from the displayed 9.35% 
   const item = buildChallenges(c, { rt: buildRtReport(c) }).find((x) => x.id === 'plethAcceptable');
   assert.equal(item.key, 'acceptable'); // Internal key retained; scored question is the simulator rubric only.
   assert.deepEqual(item.options, [['acceptable', 'Subset qualifies (simulator rubric)'], ['not-acceptable', 'No qualifying acceptable subset']]);
-  assert.match(item.prompt, /Overall ATS\/ERS quality cannot be established/);
+  assert.match(item.prompt, /Overall ERS\/ATS quality cannot be established/);
   assert.match(item.why, /reported FRC currently averages all acceptable trials, rather than selecting the qualifying subset/);
   assert.match(item.why, /displayed acceptable set spans 9.35%/);
-  assert.match(item.why, /does not establish that the displayed reporting set meets 5%/);
-  assert.match(item.why, /Retained linked SVC quality and full reporting selection are not implemented/);
+  assert.match(item.why, /does not establish that the displayed reporting set agrees within 5%/);
+  assert.match(item.why, /Retained linked SVC quality and the full reporting rules are not implemented/);
   assert.doesNotMatch(item.why, /trials of this study meet these requirements|acceptable trials, which must agree within 5%/);
   const interp = interpret(c.report, resolveReference), cmp = compareEquations(c.report, resolveReference);
   const feedback = buildFeedback({ caseData: c, interp, interpOther: interp, equation: 'GLIglobal', responses: { structured: {}, challenge: { plethAcceptable: item.key }, impression: '' }, items: [item], scoreChallenge, rt: buildRtReport(c) });

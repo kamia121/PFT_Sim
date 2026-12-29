@@ -20,9 +20,9 @@ export const INTAKE_POOL = [
   ['Standing height measured barefoot with a stadiometer.', 'Height taken without shoes on a wall stadiometer.'],
   ['Weight measured on a calibrated scale.', 'Body weight recorded from a calibrated scale.'],
   ['Referral question: evaluation of respiratory symptoms.', 'Reason for testing recorded as a request for lung function assessment.'],
-  ['Volume calibration check with a 3.00 L syringe passed at the start of the session.', 'Daily 3.00 L syringe check within tolerance.'],
-  ['Ambient temperature and barometric pressure recorded; results reported at BTPS.', 'Room temperature and pressure logged; volumes expressed at BTPS.'],
-  ['The patient was told that the grade reflects the consistency of the blows and not the health of the lungs.', 'Patient informed that the quality grade describes repeatability, not lung health.'],
+  ['Volume calibration verification with a 3.00 L syringe passed at the start of the session.', 'Daily 3.00 L syringe check within tolerance.'],
+  ['Ambient temperature and barometric pressure recorded; results reported at BTPS.', 'Room temperature and barometric pressure logged; volumes expressed at BTPS.'],
+  ['The patient was told that the grade reflects the acceptability and repeatability of the maneuvers, not the health of the lungs.', 'Patient informed that the quality grade describes maneuver acceptability and repeatability, not lung health.'],
 ];
 
 const NOTE_COUNT = { none: 2, light: 2, moderate: 3, heavy: 4 };
@@ -79,54 +79,54 @@ export function caseFacts(prep) {
  * `topic` keeps two statements about the same subject out of one question.
  */
 const RULES = [
-  { id: 'fb-quality', topic: 'quality', weight: 'major', text: 'A grade of D or poorer for the FEV₁ or the FVC means that the reported values may understate what the patient can achieve, so the classification is provisional until the test is repeated.',
-    applies: (f, a) => a.qualityLimited, decoy: (f, a) => !a.qualityLimited, why: 'Both quality grades are better than D.' },
-  { id: 'fb-early', topic: 'early', weight: 'major', text: 'Expiration that ends early lowers the FVC and raises the FEV₁/FVC ratio, so obstruction may be understated and a low FVC may not reflect lung volume.',
+  { id: 'fb-quality', topic: 'quality', weight: 'major', text: 'A grade of D, E or U for the FEV₁ or the FVC means that the reported value may not be the patient’s maximal value, so the classification is provisional until the test is repeated; a grade of F leaves no value to classify.',
+    applies: (f, a) => a.qualityLimited, decoy: (f, a) => !a.qualityLimited, why: 'Both quality grades are A, B or C.' },
+  { id: 'fb-early', topic: 'early', weight: 'major', text: 'Premature termination of expiration lowers the FVC and raises the FEV₁/FVC ratio, so obstruction may be understated and a low FVC may not reflect reduced lung volume.',
     applies: (f) => f.poorFvc && f.early, decoy: (f) => !f.early, why: 'No pre-bronchodilator maneuver ended early.' },
-  { id: 'fb-cough', topic: 'cough', weight: 'minor', text: 'A cough in the first second makes the FEV₁ of the affected maneuver unreliable, which weakens confidence in the FEV₁ and in the ratio.',
-    applies: (f) => f.poorFev1 && f.cough, decoy: (f) => !f.cough, why: 'No pre-bronchodilator maneuver recorded a cough.' },
-  { id: 'fb-slow', topic: 'slow', weight: 'minor', text: 'A slow start with a large back-extrapolated volume overstates the FEV₁, because the first second of the forced expiration begins late.',
+  { id: 'fb-cough', topic: 'cough', weight: 'minor', text: 'A cough in the first second makes the FEV₁ of the affected maneuver unacceptable and unusable, which weakens confidence in the reported FEV₁ and FEV₁/FVC ratio.',
+    applies: (f) => f.poorFev1 && f.cough, decoy: (f) => !f.cough, why: 'No cough occurred during any pre-bronchodilator maneuver.' },
+  { id: 'fb-slow', topic: 'slow', weight: 'minor', text: 'A slow start with an excessive back-extrapolated volume usually overstates the FEV₁ because back-extrapolation shifts time zero later.',
     applies: (f) => f.poorFev1 && f.slow, decoy: (f) => !f.slow, why: 'No maneuver had a slow start.' },
   { id: 'fb-variable', topic: 'variable', weight: 'minor', text: 'Variable effort between maneuvers means that the largest values may not be the patient’s maximal values.',
     applies: (f) => (f.poorFev1 || f.poorFvc) && f.variable, decoy: (f) => !f.variable, why: 'The maneuvers did not show variable effort.' },
-  { id: 'fb-equation', topic: 'equation', weight: 'major', text: 'A spirometry classification that changes between GLI-2012 and GLI Global shows that a result close to the lower limit of normal depends on the reference equation chosen.',
-    applies: (f) => f.equationFlip, decoy: (f) => !f.equationFlip, why: 'No spirometry classification changes between GLI-2012 and GLI Global.' },
-  { id: 'fb-borderline', topic: 'borderline', weight: 'minor', text: 'A value within 0.25 z-score units of a limit can change its label through measurement variability alone.',
-    applies: (f) => !f.equationFlip && f.borderline, decoy: (f) => !f.borderline, why: 'No value lies within 0.25 z-score units of a limit.' },
-  { id: 'fb-volumes-needed', topic: 'volumes', weight: 'major', text: 'Without a measured TLC a low FVC cannot be assigned to restriction or to air trapping, so lung volumes are needed.',
+  { id: 'fb-equation', topic: 'equation', weight: 'major', text: 'A spirometry classification that differs between GLI-2012 and GLI Global shows that a result close to the lower limit of normal depends on the reference equation chosen.',
+    applies: (f) => f.equationFlip, decoy: (f) => !f.equationFlip, why: 'The spirometry classification does not differ between GLI-2012 and GLI Global.' },
+  { id: 'fb-borderline', topic: 'borderline', weight: 'minor', text: 'A value within 0.25 z-score units of a limit of normal can change classification through measurement variability alone.',
+    applies: (f) => !f.equationFlip && f.borderline, decoy: (f) => !f.borderline, why: 'No value lies within 0.25 z-score units of a limit of normal.' },
+  { id: 'fb-volumes-needed', topic: 'volumes', weight: 'major', text: 'Without a measured TLC, a low FVC cannot distinguish restriction from air trapping, so lung volume measurements are needed.',
     applies: (f, a) => ['prism', 'obstruction-low-fvc'].includes(a.pattern), decoy: (f) => f.hasVolumes, why: 'Lung volumes were measured.' },
   { id: 'fb-no-volumes', topic: 'volumes', weight: 'minor', text: 'When TLC is unavailable, restriction cannot be assessed; available diffusing-capacity measurements are interpreted separately.',
     applies: (f, a) => !f.hasVolumes && !['prism', 'obstruction-low-fvc'].includes(a.pattern), decoy: () => false, why: '' },
-  { id: 'fb-european', topic: 'european', weight: 'minor', text: 'Lung volume and diffusing capacity equations derived in people of European ancestry may represent a patient of another group less well, which limits how firmly those indices can be classified.',
-    applies: (f) => f.europeanApplied, decoy: (f) => !f.europeanApplied && (f.hasVolumes || f.hasDlco), why: 'The reference equations for volumes and diffusing capacity match the group on the requisition.' },
-  { id: 'fb-hb', topic: 'hemoglobin', weight: 'minor', text: 'A low hemoglobin concentration lowers the measured DLCO and KCO while the VA is unchanged, which is why the interpretation rests on the hemoglobin-adjusted value.',
+  { id: 'fb-european', topic: 'european', weight: 'minor', text: 'Lung volume and diffusing capacity reference equations derived in people of European ancestry may represent a patient of another ancestry group less well, which limits the certainty with which those indices can be classified.',
+    applies: (f) => f.europeanApplied, decoy: (f) => !f.europeanApplied && (f.hasVolumes || f.hasDlco), why: 'The reference equations for lung volumes and diffusing capacity match the ancestry group on the requisition.' },
+  { id: 'fb-hb', topic: 'hemoglobin', weight: 'minor', text: 'A low hemoglobin concentration lowers the measured DLCO and KCO while the VA is unchanged, which is why the measured values are compared with a hemoglobin-adjusted reference.',
     applies: (f) => f.hasDlco && hbLow(f.hb), decoy: (f) => f.hasDlco && !f.hbMissing && !hbLow(f.hb), why: 'The hemoglobin concentration is not low.' },
-  { id: 'fb-hb-missing', topic: 'hemoglobin', weight: 'major', text: 'Without a hemoglobin concentration the DLCO cannot be adjusted, so a low hemoglobin could lower it and a high hemoglobin could raise it independently of the lung.',
-    applies: (f, a, c) => f.hbMissing && !(c.scenario?.caveats ?? []).some((x) => x.id === 'hb-missing-dlco-unadjusted'), decoy: (f) => f.hasDlco && !f.hbMissing, why: 'A hemoglobin concentration was available, so the DLCO was adjusted.' },
-  { id: 'fb-erv', topic: 'erv', weight: 'minor', text: 'A low expiratory reserve volume with obesity reflects chest wall load; it qualifies the volumes and is not a pattern.',
-    applies: (f) => f.lowErv, decoy: (f) => f.hasVolumes && !f.lowErv, why: 'The expiratory reserve volume is not below its lower limit.' },
-  { id: 'fb-bd-artifact', topic: 'bd', weight: 'major', text: 'A post-bronchodilator expiration that ends early lowers the FVC and makes the ratio look better, so the fall in FVC and the apparent improvement in the ratio are technique effects and not a response.',
-    applies: (f) => Boolean(f.post) && f.bdVariant === 'artifact', decoy: (f) => !f.post || (f.bdVariant !== 'artifact' && !f.postEarly), why: 'No post-bronchodilator technique problem is present, or no bronchodilator study was done.' },
-  { id: 'fb-bd-volume', topic: 'bd', weight: 'minor', text: 'A rise in the FVC that exceeds the rise in the FEV₁ after a bronchodilator is a volume response that reflects air trapping and does not require the ratio to change.',
-    applies: (f) => Boolean(f.post) && f.bdVariant === 'volume', decoy: (f) => f.bdVariant !== 'volume', why: 'The bronchodilator response was not a volume response, or no bronchodilator study was done.' },
-  { id: 'fb-bd-rules', topic: 'bd', weight: 'minor', text: 'When the 2022 rule (percent of predicted) and the earlier rule (percent of baseline) disagree, the bronchodilator conclusion depends on the criterion.',
-    applies: (f, a) => Boolean(a.bd) && !a.bd.rulesAgree && f.bdVariant === null, decoy: (f, a) => !a.bd || a.bd.rulesAgree, why: 'The two bronchodilator criteria agree, or no bronchodilator study was done.' },
-  { id: 'fb-age-cap', topic: 'age', weight: 'minor', text: 'A patient older than the upper age limit of a reference equation is referenced at the last age the equation covers, so the z-scores at this age are an approximation and carry added uncertainty.',
-    applies: (f) => f.ageClamped, decoy: (f) => !f.ageClamped, why: 'The age lies inside the range of every equation used.' },
+  { id: 'fb-hb-missing', topic: 'hemoglobin', weight: 'major', text: 'Without a hemoglobin concentration the DLCO reference cannot be adjusted, so a low hemoglobin could lower the measured DLCO and a high hemoglobin could raise it independently of the lung.',
+    applies: (f, a, c) => f.hbMissing && !(c.scenario?.caveats ?? []).some((x) => x.id === 'hb-missing-dlco-unadjusted'), decoy: (f) => f.hasDlco && !f.hbMissing, why: 'A hemoglobin concentration was available, so the DLCO reference was adjusted for it.' },
+  { id: 'fb-erv', topic: 'erv', weight: 'minor', text: 'A low expiratory reserve volume in obesity reflects chest wall loading; it qualifies the lung volume findings and is not a ventilatory pattern in itself.',
+    applies: (f) => f.lowErv, decoy: (f) => f.hasVolumes && !f.lowErv, why: 'The expiratory reserve volume is not below the lower limit of normal.' },
+  { id: 'fb-bd-artifact', topic: 'bd', weight: 'major', text: 'Premature termination of a post-bronchodilator expiration lowers the FVC and falsely raises the FEV₁/FVC ratio, so the fall in FVC and the apparent improvement in the ratio reflect technique rather than a bronchodilator response.',
+    applies: (f) => Boolean(f.post) && f.bdVariant === 'artifact', decoy: (f) => !f.post || (f.bdVariant !== 'artifact' && !f.postEarly), why: 'No post-bronchodilator technical artifact is present, or bronchodilator testing was not performed.' },
+  { id: 'fb-bd-volume', topic: 'bd', weight: 'minor', text: 'A rise in the FVC that exceeds the rise in the FEV₁ after a bronchodilator is a volume response that reflects reduced air trapping and does not require the FEV₁/FVC ratio to rise.',
+    applies: (f) => Boolean(f.post) && f.bdVariant === 'volume', decoy: (f) => f.bdVariant !== 'volume', why: 'The bronchodilator response was not a volume response, or bronchodilator testing was not performed.' },
+  { id: 'fb-bd-rules', topic: 'bd', weight: 'minor', text: 'When the 2022 criterion (percent predicted) and the earlier criterion (percent and absolute change from baseline) disagree, the bronchodilator conclusion depends on which criterion is used.',
+    applies: (f, a) => Boolean(a.bd) && !a.bd.rulesAgree && f.bdVariant === null, decoy: (f, a) => !a.bd || a.bd.rulesAgree, why: 'The two bronchodilator criteria agree, or bronchodilator testing was not performed.' },
+  { id: 'fb-age-cap', topic: 'age', weight: 'minor', text: 'A reference equation has no valid z-score above its upper age limit; a value calculated at the last age covered is an approximation and carries added uncertainty.',
+    applies: (f) => f.ageClamped, decoy: (f) => !f.ageClamped, why: 'The patient’s age is within the range of every equation used.' },
   // Statements that never become a caveat in the built-in set; they are irrelevant whenever the stated fact is absent.
   { id: 'fb-d-age', topic: 'age', text: 'An age outside the range of a reference equation means that predicted values cannot be computed or must be extrapolated.',
-    decoy: (f) => !f.unavailable && !f.ageClamped, why: 'The age lies inside the range of every equation used.' },
-  { id: 'fb-d-saba', topic: 'medication', text: 'A short-acting bronchodilator taken inside its withholding window can raise the baseline FEV₁ and FVC and narrow the bronchodilator increment.',
-    decoy: (f) => !f.medicationNote, why: 'No bronchodilator or other inhaled medication is recorded before the test.' },
+    decoy: (f) => !f.unavailable && !f.ageClamped, why: 'The patient’s age is within the range of every equation used.' },
+  { id: 'fb-d-saba', topic: 'medication', text: 'A short-acting bronchodilator taken within its withholding window can raise baseline FEV₁ and FVC and reduce the bronchodilator response.',
+    decoy: (f) => !f.medicationNote, why: 'No use of a bronchodilator or other inhaled medication before the test is recorded.' },
   { id: 'fb-d-smoke', topic: 'smoke', text: 'Smoke or vapor inhaled within the hour before testing can cause bronchoconstriction and cough, lowering the FEV₁ and FVC.',
     decoy: (f) => !f.recentSmoke, why: 'No smoking within the hour before testing is recorded.' },
-  { id: 'fb-d-height', topic: 'height', text: 'A height estimated from arm span or ulna length carries an error of several centimeters that shifts every predicted value and z-score.',
+  { id: 'fb-d-height', topic: 'height', text: 'Height estimated from arm span or ulna length can introduce an error of several centimeters that shifts predicted values and z-scores.',
     decoy: (f) => !f.estimatedHeight, why: 'The height was measured.' },
-  { id: 'fb-d-sex', topic: 'sex', text: 'A reference sex that differs from the sex assigned at birth can move z-scores across the lower limit without any change in the lungs.',
-    decoy: (f) => !f.sexAssumption, why: 'The reference sex is the patient’s recorded sex, and no assumption about sex is recorded.' },
-  { id: 'fb-d-vi', topic: 'vi', text: 'An incomplete inhalation before the breath-hold lowers the VA and the DLCO and raises the KCO artifactually.',
+  { id: 'fb-d-sex', topic: 'sex', text: 'A reference sex that differs from the sex assigned at birth can shift z-scores across the lower limit without any change in lung function.',
+    decoy: (f) => !f.sexAssumption, why: 'The reference sex matches the patient’s recorded sex, and no assumption about sex is noted.' },
+  { id: 'fb-d-vi', topic: 'vi', text: 'An incomplete inhalation before the breath-hold lowers VA and DLCO and artifactually raises KCO.',
     decoy: (f) => f.hasDlco && !f.lowInspiredVolume, why: 'The inspired volume reached at least 90% of the vital capacity.' },
-  { id: 'fb-d-glottic', topic: 'glottic', text: 'Glottic closure ends expiration abruptly, which makes the FVC unacceptable and raises the ratio.',
+  { id: 'fb-d-glottic', topic: 'glottic', text: 'Glottic closure ends expiration abruptly and makes the FVC unacceptable; after the first second it falsely raises the FEV₁/FVC ratio, and within the first second it also makes the FEV₁ unusable.',
     decoy: (f) => !f.glottic, why: 'No maneuver showed glottic closure.' },
 ];
 
@@ -153,11 +153,11 @@ export function fallbackCaveats(prep) {
 const SEVERITIES = ['mild', 'moderate', 'severe'];
 const SEVERITY_KEYS_ALL = ['fev1-normal', ...SEVERITIES];
 const SUBTYPE_TEXT = {
-  'low-kco-preserved-va': ' with a low KCO and a preserved alveolar volume, which points to a defect intrinsic to the lung',
-  'low-va-high-kco': ' with a small alveolar volume and a raised KCO, as when expansion is incomplete and the gas-exchanging tissue is intact',
-  'low-va-normal-kco': ' with a small alveolar volume and a KCO in the reference range',
+  'low-kco-preserved-va': ' with a low KCO and a preserved alveolar volume, which points to impaired gas transfer per unit alveolar volume rather than volume loss',
+  'low-va-high-kco': ' with a reduced alveolar volume and an elevated KCO, as seen with incomplete lung expansion and intact gas-exchanging tissue',
+  'low-va-normal-kco': ' with a reduced alveolar volume and a KCO within the reference range',
   'both-low': ' with both the alveolar volume and the KCO reduced',
-  'low-dlco-only': ' with the alveolar volume and KCO individually within their ranges',
+  'low-dlco-only': ' with alveolar volume and KCO individually within their reference ranges',
 };
 
 /** Claims a final statement makes; one claim at a time is changed to build a distractor. */
@@ -190,47 +190,47 @@ const V = (variants, i) => variants[i % variants.length];
 export function renderClaims(k, v = 0) {
   const s = [];
   s.push(k.quality === 'limited'
-    ? V(['Test quality is reduced, with a grade of D or poorer in the FEV₁ or the FVC, so the findings are provisional and the study should be repeated before firm conclusions are drawn.', 'The session grade for the FEV₁ or FVC is D or poorer; the findings are therefore provisional and the study should be repeated.'], v)
+    ? V(['Test quality is reduced, with a grade of D, E, U or F for the FEV₁ or the FVC, so the findings are provisional and the study should be repeated before firm conclusions are drawn.', 'The session grade for the FEV₁ or the FVC is D, E, U or F; the findings are therefore provisional and the study should be repeated.'], v)
     : V(['The session grades support interpretation of the forced expiratory indices.', 'Test quality is acceptable for interpreting the forced expiratory indices.'], v));
   const sev = k.severity ? `, graded ${k.severity} by the ${k.pattern === 'restriction' ? 'TLC' : 'FEV₁'} z-score` : '';
   const text = {
     normal: k.hasVolumes
-      ? V(['Spirometry shows no airflow obstruction; the reported TLC is not below its lower limit, so restriction is not demonstrated.', 'The ratio and FVC are within their ranges, and the reported TLC does not establish restriction.'], v)
-      : V(['The FEV₁/FVC ratio and the FVC are within their reference ranges, which excludes airflow obstruction but leaves restriction unassessed without an interpretable TLC reference.', 'The ratio and the FVC are within their ranges; obstruction is excluded, and restriction cannot be assessed without an interpretable TLC reference.'], v),
-    obstruction: V([`The FEV₁/FVC ratio is below its lower limit of normal, which defines airflow obstruction${sev}.`, `Airflow obstruction is present because the FEV₁/FVC ratio falls below its lower limit of normal${sev}.`], v)
-      + (k.airTrapping ? ' Elevated RV/TLC may reflect air trapping; technique and clinical context are needed.' : '') + (k.hyperinflation ? ' The hyperinflation finding requires review of the fractional volumes and clinical context.' : ''),
-    'obstruction-low-fvc': V(['The FEV₁/FVC ratio and the FVC are both low; obstruction is present, but a low FVC may reflect air trapping or coexisting restriction, which cannot be separated without lung volumes.', 'Obstruction is shown by the low ratio; the low FVC cannot be attributed to air trapping or to restriction until TLC can be interpreted with valid reference limits.'], v),
+      ? V(['Spirometry shows no airflow obstruction; the reported TLC is not below its lower limit, so restriction is not demonstrated.', 'The FEV₁/FVC ratio and FVC are within their reference ranges, and the reported TLC does not establish restriction.'], v)
+      : V(['The FEV₁/FVC ratio and FVC are within their reference ranges, showing no airflow obstruction on spirometry, although restriction cannot be definitively excluded without an interpretable TLC reference.', 'The FEV₁/FVC ratio and FVC are within their reference ranges; spirometry shows no airflow obstruction, and restriction cannot be definitively excluded without an interpretable TLC reference.'], v),
+    obstruction: V([`The FEV₁/FVC ratio is below its lower limit of normal, which defines airflow obstruction${sev}.`, `An FEV₁/FVC ratio below its lower limit of normal indicates airflow obstruction${sev}.`], v)
+      + (k.airTrapping ? ' An elevated RV/TLC may reflect air trapping; review of test technique and clinical context is needed.' : '') + (k.hyperinflation ? ' The finding of hyperinflation requires review of the lung volume subdivisions and clinical context.' : ''),
+    'obstruction-low-fvc': V(['The FEV₁/FVC ratio and FVC are both low; obstruction is present, but the low FVC may reflect air trapping or coexisting restriction, which cannot be distinguished without lung volume measurements.', 'Obstruction is shown by the low FEV₁/FVC ratio; the low FVC cannot be attributed to air trapping or restriction until TLC can be interpreted with valid reference limits.'], v),
     restriction: V(['The TLC is below its lower limit of normal with a preserved FEV₁/FVC ratio, which defines restriction.', 'Restriction is present: the TLC is below its lower limit and the FEV₁/FVC ratio is preserved.'], v),
-    mixed: V(['The FEV₁/FVC ratio and the TLC are both below their lower limits of normal, which defines mixed obstruction and restriction.', 'Both the ratio and the TLC are below their lower limits, so the pattern is mixed obstruction and restriction.'], v),
-    nonspecific: V(['The ratio is preserved and the FVC or FEV₁ is low while the TLC is not low; this nonspecific pattern does not establish restriction.', 'A low FVC or FEV₁ with a preserved ratio and a TLC that is not low is a nonspecific pattern and not restriction.'], v),
-    prism: V(['The ratio is preserved with a low FVC or FEV₁ and no lung volumes were measured; TLC is needed to distinguish restriction from a non-specific pattern.', 'This is preserved-ratio spirometric impairment; without a TLC restriction is possible but not established.'], v),
-    indeterminate: k.patternReferenceUnavailable ? 'The spirometric pattern cannot be classified because a required reference is unavailable; the measured values and independently interpretable components remain available.' : 'No usable maneuver was recorded, so the study cannot be interpreted.',
+    mixed: V(['The FEV₁/FVC ratio and the TLC are both below their lower limits of normal, which defines mixed obstruction and restriction.', 'Both the FEV₁/FVC ratio and TLC are below their lower limits, so the pattern is mixed obstruction and restriction.'], v),
+    nonspecific: V(['The FEV₁/FVC ratio is preserved and FVC or FEV₁ is low, while TLC is not below its lower limit; this is a nonspecific pattern rather than restriction.', 'A low FVC or FEV₁ with a preserved FEV₁/FVC ratio and a TLC that is not below its lower limit is a nonspecific pattern rather than restriction.'], v),
+    prism: V(['The FEV₁/FVC ratio is preserved with a low FVC or FEV₁, and no lung volumes were measured; TLC is needed to distinguish restriction from a nonspecific pattern.', 'This is preserved-ratio impaired spirometry; without a measured TLC, restriction is possible but not established.'], v),
+    indeterminate: k.patternReferenceUnavailable ? 'The spirometric pattern cannot be classified because required reference limits are unavailable; the measured values and independently interpretable components can still be reported.' : 'No usable maneuver was recorded, so the study cannot be interpreted.',
   }[k.pattern];
   s.push(text);
   if (k.dlco && !['pending', 'unavailable'].includes(k.dlcoSession)) {
     const sub = k.dlco === 'reduced' && k.dlcoSubtype ? SUBTYPE_TEXT[k.dlcoSubtype] ?? '' : '';
-    const name = k.hbMissing ? 'DLCO, classified without hemoglobin adjustment because no hemoglobin was available,' : 'hemoglobin-adjusted DLCO';
+    const name = k.hbMissing ? 'DLCO, classified without hemoglobin adjustment because no hemoglobin value was available,' : 'hemoglobin-adjusted DLCO';
     s.push(k.dlco === 'reduced' ? `The ${name} is reduced${sub}.` : k.dlco === 'raised' ? `The ${name} is above its upper limit of normal.` : `The ${name} is within its reference range.`);
   }
-  if (['pending', 'unavailable'].includes(k.dlcoSession)) s.push(`DLCO is not reportable from this ${k.dlcoSession} session; no diffusion classification can be assigned.`);
-  else if (k.dlcoSession === 'qualified') s.push('The reported diffusion values require qualification because the session did not meet the best reporting criteria.');
-  if (k.volumeQualification) s.push(k.volumeMeasured ? 'The reported lung volumes require qualification; interpret them with the recorded measurement limitations.' : `Complete TLC/RV are not reportable from this ${k.volumeSession ?? 'limited'} session; restriction remains unassessed.`);
-  if (k.referenceUnavailable) s.push('Some measured indices cannot be classified because age is outside their reference range; their measured values are preserved.');
+  if (['pending', 'unavailable'].includes(k.dlcoSession)) s.push(`DLCO is not reportable from this ${k.dlcoSession} session; no diffusing capacity classification can be assigned.`);
+  else if (k.dlcoSession === 'qualified') s.push('The reported diffusing capacity values require qualification because the session did not meet optimal reporting criteria.');
+  if (k.volumeQualification) s.push(k.volumeMeasured ? 'The reported lung volumes require qualification and should be interpreted in light of the recorded measurement limitations.' : `Complete lung volumes (TLC and RV) are not reportable from this ${k.volumeSession ?? 'limited'} session; restriction remains unassessed.`);
+  if (k.referenceUnavailable) s.push('Some measured indices cannot be classified because the patient’s age is outside the age range of their reference equations; the measured values are still reported.');
   if (k.bd) s.push(k.bd === 'significant' ? 'The bronchodilator response is significant by the 2022 criterion.' : 'The bronchodilator response is not significant by the 2022 criterion.');
-  if (k.equation === 'dependent') s.push('Because a spirometry classification changes between GLI-2012 and GLI Global, the result is borderline and the reference equation used should be stated.');
-  if (k.equation === 'silent' || k.equation === 'independent') s.push('The spirometry classification is the same under GLI-2012 and GLI Global, so the result does not depend on the reference equation chosen.');
-  if (k.equation === 'false-dependent') s.push('Because the spirometry classification changes between GLI-2012 and GLI Global, the result is borderline and the reference equation used should be stated.');
+  if (k.equation === 'dependent') s.push('Because a spirometry classification changes between GLI-2012 and GLI Global, the classification is uncertain and the reference equation used should be stated.');
+  if (k.equation === 'silent' || k.equation === 'independent') s.push('The spirometry classification is the same under GLI-2012 and GLI Global, so it does not depend on which of these two reference equations is chosen.');
+  if (k.equation === 'false-dependent') s.push('Because the spirometry classification changes between GLI-2012 and GLI Global, the classification is uncertain and the reference equation used should be stated.');
   return s.join(' ');
 }
 
 /** Wrong pattern a learner might assert, with the flaw, by true pattern and whether TLC was measured. */
 const WRONG_PATTERN = {
-  normal: [['obstruction', 'Asserts obstruction although the FEV₁/FVC ratio is within its limits.']],
-  obstruction: [['mixed', 'Asserts a restrictive component although the TLC is not below its lower limit.'], ['normal', 'Calls the study normal although the ratio is below its lower limit.']],
-  'obstruction-low-fvc': [['mixed', 'Asserts mixed disease without a measured TLC.'], ['restriction', 'Attributes the low FVC to restriction without a measured TLC.']],
+  normal: [['obstruction', 'Asserts obstruction although the FEV₁/FVC ratio is not below its lower limit.']],
+  obstruction: [['mixed', 'Asserts a restrictive component although the TLC is not below its lower limit.'], ['normal', 'Calls the study normal although the FEV₁/FVC ratio is below its lower limit.']],
+  'obstruction-low-fvc': [['mixed', 'Asserts a mixed ventilatory defect without a measured TLC.'], ['restriction', 'Attributes the low FVC to restriction without a measured TLC.']],
   restriction: [['nonspecific', 'Calls the pattern nonspecific although the TLC is below its lower limit, which defines restriction.'], ['normal', 'Calls the study normal although the TLC is below its lower limit.']],
-  mixed: [['obstruction', 'Omits the restrictive component although the TLC is below its lower limit.'], ['restriction', 'Omits the obstruction although the ratio is below its lower limit.']],
-  nonspecific: [['restriction', 'Calls restriction although the TLC is not below its lower limit.']],
+  mixed: [['obstruction', 'Omits the restrictive component although the TLC is below its lower limit.'], ['restriction', 'Omits the obstruction although the FEV₁/FVC ratio is below its lower limit.']],
+  nonspecific: [['restriction', 'Asserts restriction although the TLC is not below its lower limit.']],
   prism: [['restriction', 'Asserts restriction without a measured TLC.'], ['normal', 'Calls the study normal although the FVC or FEV₁ is low.']],
   indeterminate: [['normal', 'Interprets a study with no usable maneuver.']],
 };
@@ -247,14 +247,14 @@ export function fallbackDistractors(prep, variant = 0) {
   };
   if (k.severity) {
     const other = SEVERITIES.filter((x) => x !== k.severity);
-    push('fb-n-severity', { ...k, severity: other[(variant + (k.severity === 'mild' ? 1 : 0)) % other.length] }, 'States the wrong severity band: severity of obstruction follows the FEV₁ z-score.');
+    push('fb-n-severity', { ...k, severity: other[(variant + (k.severity === 'mild' ? 1 : 0)) % other.length] }, 'States the wrong severity band: severity of obstruction is graded by the FEV₁ z-score.');
   }
   for (const [i, [pattern, flaw]] of (WRONG_PATTERN[k.pattern] ?? []).entries()) {
     const sev = ['obstruction', 'obstruction-low-fvc'].includes(pattern) ? 'moderate' : null;
     const noTlc = !k.hasVolumes && ['mixed', 'restriction'].includes(pattern);
     push(`fb-n-pattern-${i}`, { ...k, pattern, severity: sev, airTrapping: false, hyperinflation: false }, noTlc ? `Asserts ${pattern === 'mixed' ? 'a restrictive component' : 'restriction'} without a measured TLC.` : flaw);
   }
-  if (k.quality === 'limited') push('fb-n-quality', { ...k, quality: 'adequate' }, 'Ignores the poor test quality; a grade of D or poorer makes the findings provisional.');
+  if (k.quality === 'limited') push('fb-n-quality', { ...k, quality: 'adequate' }, 'Ignores the poor test quality; a grade of D, E, U or F for the FEV₁ or the FVC limits the interpretation.');
   else push('fb-n-quality', { ...k, quality: 'limited' }, 'Claims a quality limitation that the session grades do not support.');
   if (k.dlco) push('fb-n-dlco', { ...k, dlco: k.dlco === 'reduced' ? 'normal' : 'reduced', dlcoSubtype: null }, 'Misstates the hemoglobin-adjusted diffusing capacity.');
   if (k.bd) push('fb-n-bd', { ...k, bd: k.bd === 'significant' ? 'not-significant' : 'significant' }, 'Misstates the bronchodilator response under the 2022 criterion.');

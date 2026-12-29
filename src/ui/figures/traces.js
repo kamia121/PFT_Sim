@@ -52,7 +52,7 @@ const traceCache = new WeakMap();
  */
 export const traceFingerprint = (m, { seed, index, set = 'pre', scenario = null }) => {
   const c = m.curve;
-  return JSON.stringify([TRACE_RENDERING_ID, seed >>> 0, set, index, c.A, c.a, c.k, c.r, c.T, m.fet, m.fvc, m.faults ?? [], scenario?.faults ?? [], m.inspiratory ?? null]);
+  return JSON.stringify([TRACE_RENDERING_ID, seed >>> 0, set, index, c, m.fet, m.fvc, m.faults ?? [], scenario?.faults ?? [], m.inspiratory ?? null]);
 };
 const deepFreeze = (x) => {
   if (x && typeof x === 'object' && !Object.isFrozen(x)) { Object.freeze(x); for (const v of Object.values(x)) deepFreeze(v); }

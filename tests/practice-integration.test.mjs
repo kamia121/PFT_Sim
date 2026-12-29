@@ -61,7 +61,7 @@ for (const input of CASES) {
 
   test(`real modules, stage 3: the feedback lists every item (${input.archetype}, ${input.technique})`, { skip: complete ? false : `missing: ${mods.missing.join(', ')}` }, () => {
     const { items, ctx } = ctxFor(input, true, 3);
-    assert.equal(ctx.feedback.rows.length, 4 + items.length);
+    assert.equal(ctx.feedback.rows.length, 5 + items.length);
     assert.match(renderPractice(ctx), /id="reveal"/);
   });
 }

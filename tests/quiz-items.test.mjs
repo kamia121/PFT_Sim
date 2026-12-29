@@ -141,7 +141,7 @@ test('the equation sensitivity item appears only when a classification changes, 
 
 test('the skills filter removes items', () => {
   const { items } = build({ seed: 3, archetype: 'obstruction', technique: 'good' }, { skills: ['pattern', 'synthesis'] });
-  assert.deepEqual(items.map((i) => i.id), ['pattern', 'final']);
+  assert.deepEqual(items.map((i) => i.id), ['pattern', 'loop', 'final']);
 });
 
 test('intake notes: a pool of twelve with variants, a seeded subset, level-dependent count', () => {

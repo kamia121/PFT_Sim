@@ -7,7 +7,7 @@
 import { scenario, BMI, fullPanel, byArchetype } from './define.js';
 import { altitudeDlcoMultiplier } from './constants.js';
 
-const ARMSPAN_ERROR = { id: 'height-estimated-armspan-error', weight: 'major', text: 'Predicted values depend on the height entered, and here the height is estimated from arm span with a fixed ratio. The ratio varies with sex, age and ancestry, so the estimate carries an error of several centimeters in either direction that shifts every predicted value and z-score.' };
+const ARMSPAN_ERROR = { id: 'height-estimated-armspan-error', weight: 'major', text: 'Predicted values depend on the height entered, and here height is estimated from arm span using a fixed ratio. The ratio varies with sex, age and ancestry, so the estimate carries an error of several centimeters in either direction that shifts predicted values and z-scores.' };
 const ARMSPAN_RATIO = { id: 'armspan-ratio-sources-differ', weight: 'minor', text: 'Published fixed arm-span ratios differ between sources, and regression equations are preferred over a fixed ratio when they are available.' };
 
 export const REFERENCE_SCENARIOS = [
@@ -37,14 +37,14 @@ export const REFERENCE_SCENARIOS = [
     variants: [
       'Bilateral lower-limb amputation; standing height cannot be measured. Arm span {span} cm, converted as span/{divisor}; height entered {stated} cm.',
       'No lower limbs (wheelchair user). Height for the predicted values estimated from arm span ({span} cm) with a ratio of {divisor}: {stated} cm.',
-      'Standing height not obtainable (double amputee). Arm span used: {span} cm, estimated height {stated} cm.',
+      'Standing height not obtainable (bilateral lower-limb amputee). Arm span used: {span} cm; estimated height {stated} cm.',
     ],
     weight: 1,
     effects: { height: { method: 'arm-span' } },
     vars: (fx, c) => ({ span: c.result.spanCm.toFixed(1), divisor: c.result.divisor.toFixed(2), stated: c.result.statedCm.toFixed(1) }),
     caveats: [
       ARMSPAN_ERROR, ARMSPAN_RATIO,
-      { id: 'height-method-stated', weight: 'minor', text: 'Standing height is not defined without leg length, so arm span avoids the missing segment, and the report states the method used for height.' },
+      { id: 'height-method-stated', weight: 'minor', text: 'Standing height cannot be measured without lower limbs, so arm span is used instead, and the report states how height was estimated.' },
     ],
     decoyCaveats: [{ id: 'decoy-amputee-lung-volume', text: 'The missing legs reduce the lung volumes, so the predicted values should be lowered.' }],
     confidence: 'medium', source: 'SPEC-01, SPEC-04; S13 (conversion factors from search summaries)',
@@ -60,10 +60,10 @@ export const REFERENCE_SCENARIOS = [
     effects: { height: { method: 'ulna' } },
     vars: (fx, c) => ({ ulna: c.result.ulnaCm.toFixed(1), stated: c.result.statedCm.toFixed(1) }),
     caveats: [
-      { id: 'height-estimated-ulna-error', weight: 'major', text: 'Height is estimated from ulna length, and the conversion depends on sex, age and ancestry. The error of the estimate moves the predicted values and the z-scores in either direction.' },
-      { id: 'height-ulna-measurement', weight: 'minor', text: 'An ulna estimate depends on a reproducible measurement of one forearm segment and on a conversion equation whose coefficients vary with sex, age and ancestry; published equations are best established in children. The report states the ulna length and the method used for height.' },
+      { id: 'height-estimated-ulna-error', weight: 'major', text: 'Height is estimated from ulna length using a conversion that depends on sex, age and ancestry. Estimation error can shift predicted values and z-scores in either direction.' },
+      { id: 'height-ulna-measurement', weight: 'minor', text: 'Estimating height from ulna length depends on a reproducible measurement of one forearm segment and a conversion equation whose coefficients vary with sex, age and ancestry; published equations are best established in children. The report states the ulna length and the method used to estimate height.' },
     ],
-    decoyCaveats: [{ id: 'decoy-ulna-exact', text: 'Ulna length gives the same height as standing, so the predicted values are unaffected.' }],
+    decoyCaveats: [{ id: 'decoy-ulna-exact', text: 'Ulna length gives the same value as standing height, so the predicted values are unaffected.' }],
     confidence: 'medium', source: 'SPEC-02; S1 (ulna preferred in children); S14',
   }),
   scenario({
@@ -78,9 +78,9 @@ export const REFERENCE_SCENARIOS = [
     vars: (fx, c) => ({ half: (c.result.spanCm / 2).toFixed(1), stated: c.result.statedCm.toFixed(1) }),
     caveats: [
       ARMSPAN_ERROR,
-      { id: 'halfspan-less-precise', weight: 'minor', text: 'Doubling a half-span is less precise than a measured full arm span, and the direction of its error is not fixed.' },
+      { id: 'halfspan-less-precise', weight: 'minor', text: 'Doubling a half-span is less precise than measuring full arm span, and the direction of the error is not fixed.' },
     ],
-    decoyCaveats: [{ id: 'decoy-halfspan-exact', text: 'Doubling the half-span removes the arm-span ratio uncertainty.' }],
+    decoyCaveats: [{ id: 'decoy-halfspan-exact', text: 'Doubling the half-span removes uncertainty in the arm-span ratio.' }],
     confidence: 'low', source: 'SPEC-03; S15 (single study, search summary)',
   }),
   scenario({
@@ -96,7 +96,7 @@ export const REFERENCE_SCENARIOS = [
     vars: (fx, c) => ({ stated: c.result.statedCm.toFixed(1) }),
     verifiedNumbers: ['25', '1'],
     caveats: [
-      { id: 'chart-height-too-tall', weight: 'major', text: 'Height falls with age, so a height carried over from an old record is likely to be too tall. A taller height raises the predicted values and lowers the z-scores, which can make normal values look falsely low. Remeasurement is waived only at age 25 y or older with a reliable measurement in the same facility within 1 y (ATS/ERS 2019).' },
+      { id: 'chart-height-too-tall', weight: 'major', text: 'Height decreases with age in adults, so a height carried over from an old record is likely to be too high. An overestimated height raises predicted values and lowers z-scores, which can make normal values appear falsely low. Remeasurement may be omitted only at age 25 years or older when a reliable measurement was obtained in the same facility within 1 year (ATS/ERS 2019).' },
     ],
     decoyCaveats: [{ id: 'decoy-chart-height-fine', text: 'Height does not change with age in adults, so the chart value is acceptable.' }],
     confidence: 'medium', source: 'SPEC-05; S1; mechanism mem',
@@ -113,9 +113,9 @@ export const REFERENCE_SCENARIOS = [
     effects: { referenceSex: { use: 'birth', identityDraw: [0, 1] } },
     vars: (fx, c) => ({ birth: c.result.birthWord, identity: c.result.identityWord }),
     caveats: [
-      { id: 'sex-birth-used-default', weight: 'major', text: 'The ATS/ERS 2019 standard recommends sex recorded at birth for prediction, and the operator note documents that input. The ERS/ATS 2022 standard states that the appropriate reference equation for transgender patients is unknown; this laboratory default is not individual model validation.' },
-      { id: 'sex-evidence-limited', weight: 'minor', text: 'The evidence on which reference equations fit patients on long-term hormone therapy is limited to small retrospective series, and prospective studies are in progress. The sex used can move z-scores across the lower limit of normal without any change in the lungs, so the values under the other sex are shown for contrast.' },
-      { id: 'sex-choice-no-change', weight: 'minor', requires: 'sexSame', text: 'Under the other reference sex the pattern and every label of the spirometry, volumes and DLCO are unchanged, so the sex choice does not change the classification here, although the z-scores shift.' },
+      { id: 'sex-birth-used-default', weight: 'major', text: 'The ATS/ERS 2019 standard recommends using sex assigned at birth to calculate predicted values, and the operator note documents that input. The ERS/ATS 2022 standard states that the appropriate reference equation for transgender patients is unknown; using this laboratory default does not validate the equation for an individual patient.' },
+      { id: 'sex-evidence-limited', weight: 'minor', text: 'Evidence on which reference equations best fit patients receiving long-term hormone therapy is limited to small retrospective series, and prospective studies are in progress. The reference sex used can shift z-scores across the lower limit of normal without any change in lung function, so values calculated with the other sex are shown for comparison.' },
+      { id: 'sex-choice-no-change', weight: 'minor', requires: 'sexSame', text: 'Under the other reference sex, the pattern and every interpretive label for spirometry, lung volumes and DLCO remain unchanged, so the choice of reference sex does not alter the classification here, although the z-scores shift.' },
     ],
     decoyCaveats: [
       { id: 'decoy-sex-identity-required', text: 'Using sex assigned at birth for the reference values makes the z-scores invalid.' },
@@ -135,8 +135,8 @@ export const REFERENCE_SCENARIOS = [
     vars: (fx, c) => ({ birth: c.result.birthWord, identity: c.result.identityWord, used: c.result.usedWord }),
     caveats: [
       { id: 'sex-identity-used-nondefault', weight: 'major', text: 'The reference sex on this report follows gender identity and not the sex assigned at birth that the ATS/ERS 2019 standard names as the default for predicted lung size. Neither entry is an error: the standard gives no rule for patients on hormone therapy, and the effect of gender-affirming hormone therapy on lung size is not established. Document the input used and relevant developmental or treatment history. Comparing both reference inputs can show sensitivity, but neither is individually validated by that comparison (ERS/ATS 2022).' },
-      { id: 'sex-evidence-limited', weight: 'minor', text: 'The evidence on which reference equations fit patients on long-term hormone therapy is limited to small retrospective series, and prospective studies are in progress. The sex used can move z-scores across the lower limit of normal without any change in the lungs, so the values under the other sex are shown for contrast.' },
-      { id: 'sex-choice-no-change', weight: 'minor', requires: 'sexSame', text: 'Under the other reference sex the pattern and every label of the spirometry, volumes and DLCO are unchanged, so the sex choice does not change the classification here, although the z-scores shift.' },
+      { id: 'sex-evidence-limited', weight: 'minor', text: 'Evidence on which reference equations best fit patients receiving long-term hormone therapy is limited to small retrospective series, and prospective studies are in progress. The reference sex used can shift z-scores across the lower limit of normal without any change in lung function, so values calculated with the other sex are shown for comparison.' },
+      { id: 'sex-choice-no-change', weight: 'minor', requires: 'sexSame', text: 'Under the other reference sex, the pattern and every interpretive label for spirometry, lung volumes and DLCO remain unchanged, so the choice of reference sex does not alter the classification here, although the z-scores shift.' },
     ],
     decoyCaveats: [{ id: 'decoy-sex-no-effect', unless: 'sexSame', text: 'The choice of reference sex does not alter the classification.' }],
     confidence: 'medium', source: 'SPEC-13; S1; S7 (abstract)',
@@ -152,8 +152,8 @@ export const REFERENCE_SCENARIOS = [
     effects: { referenceSex: { use: 'default', defaultDraw: [0, 1] } },
     vars: (fx, c) => ({ used: c.result.usedWord }),
     caveats: [
-      { id: 'sex-default-applied', weight: 'major', text: 'Sex was not disclosed, so the predicted values rest on the laboratory default stated in the operator note (ATS/ERS 2019). Predicted values and z-scores depend on that default and shift with the alternative.' },
-      { id: 'sex-choice-no-change', weight: 'minor', requires: 'sexSame', text: 'Under the other reference sex the pattern and every label of the spirometry, volumes and DLCO are unchanged, so the sex choice does not change the classification here, although the z-scores shift.' },
+      { id: 'sex-default-applied', weight: 'major', text: 'Sex was not disclosed, so predicted values are based on the laboratory default stated in the operator note (ATS/ERS 2019). Both predicted values and z-scores depend on that default and shift if the other reference sex is used.' },
+      { id: 'sex-choice-no-change', weight: 'minor', requires: 'sexSame', text: 'Under the other reference sex, the pattern and every interpretive label for spirometry, lung volumes and DLCO remain unchanged, so the choice of reference sex does not alter the classification here, although the z-scores shift.' },
     ],
     decoyCaveats: [
       { id: 'decoy-sex-irrelevant', text: 'Sex does not enter the GLI equations, so the missing field has no effect.' },
@@ -171,8 +171,8 @@ export const REFERENCE_SCENARIOS = [
     weight: 1,
     effects: { group: 'Other or mixed' },
     caveats: [
-      { id: 'race-field-default-group', weight: 'major', text: 'The group-specific GLI-2012 equation is chosen by the requisition field. With the field missing or marked other, the "other or mixed" composite is used, an average of the other groups that was intended as an interim solution. A classification that differs between GLI-2012 and GLI Global reflects the equation and not a change in the patient.' },
-      { id: 'race-global-no-field', weight: 'minor', text: 'GLI Global does not use the field, so the same measured values give a group-independent result under that equation.' },
+      { id: 'race-field-default-group', weight: 'major', text: 'The group-specific GLI-2012 equation is determined by the requisition field. When the field is missing or marked "other", the "Other or mixed" composite is used; it averages the remaining groups and was intended as an interim solution. A classification that differs between GLI-2012 and GLI Global reflects the choice of reference equation rather than a change in the patient.' },
+      { id: 'race-global-no-field', weight: 'minor', text: 'GLI Global does not use race or ethnicity, so the same measured values yield a group-independent result.' },
     ],
     decoyCaveats: [{ id: 'decoy-race-volumes', text: 'The missing race field changes the predicted lung volumes.' }],
     confidence: 'medium', source: 'SPEC-14, SPEC-16; S1; S5; S29',
@@ -187,7 +187,7 @@ export const REFERENCE_SCENARIOS = [
     applies: (d) => d.panel === 'full' && d.group !== 'White',
     weight: 1.5,
     caveats: [
-      { id: 'volumes-dlco-european-only', weight: 'minor', text: 'The GLI lung-volume and TLCO equations were derived in people of European ancestry, so the limitation lies in the reference population and not in a missing group-specific equation: the ATS 2023 statement advises against ancestry adjustment factors for volumes and DLCO. Spirometry and the volumes or DLCO therefore rest on different reference populations, and discordance between them calls for extra caution.' },
+      { id: 'volumes-dlco-european-only', weight: 'minor', text: 'The GLI lung-volume and DLCO equations were derived in people of European ancestry, so the limitation lies in the reference population rather than a missing group-specific equation; the ATS 2023 statement advises against ancestry adjustment factors for lung volumes and DLCO. Spirometry and lung volumes or DLCO therefore rely on different reference populations, and discordance between them calls for extra caution.' },
     ],
     decoyCaveats: [{ id: 'decoy-volumes-adjust-group', text: 'The volume and DLCO references should be adjusted by a group-specific factor before classification.' }],
     confidence: 'high', source: 'SPEC-17; S5; S29',
@@ -203,7 +203,7 @@ export const REFERENCE_SCENARIOS = [
     weight: 0.4,
     effects: { preTest: { notes: 'tracheostomy interface' }, maneuver: { forced: [{ fault: 'leak', p: 0.45, first: [0, 1] }] }, physiology: { fvcMult: [0.9, 0.97] } },
     caveats: [
-      { id: 'trach-interface-unreliable', weight: 'major', text: 'A tracheostomy adapter changes dead space and may leak, so flows and volumes are less reliable than with a mouthpiece. The ATS/ERS 2019 statement allows connectors and requires the interface to be recorded, and the result is usable at best.' },
+      { id: 'trach-interface-unreliable', weight: 'major', text: 'A tracheostomy adapter alters dead space and may leak, so flows and volumes are less reliable than with a mouthpiece. The ATS/ERS 2019 statement allows tubing connectors and requires the interface to be recorded; the results warrant cautious interpretation and are usable at best if a leak occurs.' },
     ],
     decoyCaveats: [{ id: 'decoy-trach-dlco', text: 'The tracheostomy improves gas mixing and raises the DLCO.' }],
     confidence: 'medium', source: 'SPEC-07; S1; effect mem',
@@ -220,7 +220,7 @@ export const REFERENCE_SCENARIOS = [
     effects: { maneuver: { forced: [{ fault: 'mouthpiece-obstruction', p: 0.3, first: [0, 2] }, { fault: 'leak', p: 0.3, first: [0, 2] }] } },
     vars: (fx, c) => ({ blows: c.blows('leak') }),
     caveats: [
-      { id: 'dentures-poor-fit-leak', weight: 'major', text: 'Poorly fitting dentures cause air escape or an obstructed mouthpiece, which makes the affected blows unacceptable. Well-fitting dentures are usually left in, and the studies on removal conflict.' },
+      { id: 'dentures-poor-fit-leak', weight: 'major', text: 'Poorly fitting dentures can cause an air leak or an obstructed mouthpiece, which makes the affected maneuvers unacceptable. Well-fitting dentures are usually left in, and studies on removing them have conflicting findings.' },
     ],
     decoyCaveats: [{ id: 'decoy-dentures-removed', text: 'Dentures should always be removed because they raise the FVC.' }],
     confidence: 'medium', source: 'SPEC-08; S1',
@@ -238,7 +238,7 @@ export const REFERENCE_SCENARIOS = [
     caveats: [
       { id: 'dentures-ok-no-change', weight: 'minor', text: 'Well-fitting dentures that stay in place for the test do not change the interpretation; they are usually left in (ATS/ERS 2019).' },
     ],
-    decoyCaveats: [{ id: 'decoy-dentures-invalid-fvc', text: 'The dentures should have been removed, which invalidates the FVC.' }],
+    decoyCaveats: [{ id: 'decoy-dentures-invalid-fvc', text: 'The dentures should have been removed; leaving them in invalidates the FVC.' }],
     confidence: 'medium', source: 'SPEC-08; S1',
   }),
   scenario({
@@ -252,8 +252,8 @@ export const REFERENCE_SCENARIOS = [
     effects: { maneuver: { forced: [{ fault: 'leak', p: 0.6, first: [0, 1] }], faultProb: { 'slow-start': 0.4 } }, physiology: { fvcMult: [0.9, 0.97] } },
     vars: (fx, c) => ({ blows: c.blows('leak') }),
     caveats: [
-      { id: 'facial-weakness-leak', weight: 'major', text: 'A leak at the lips makes the affected maneuvers unacceptable and lowers FVC, FEV1 and peak flow. Neuromuscular weakness also slows the rise to peak flow, so the back-extrapolated volume may exceed its limit, a situation in which the operator may override the automatic flag (ATS/ERS 2019).' },
-      { id: 'weakness-true-low-fvc', weight: 'major', text: 'Facial or bulbar weakness often accompanies generalized neuromuscular disease, and respiratory-muscle weakness itself lowers FVC with a preserved or raised ratio. A low FVC is therefore not attributed to the leak alone: lung volumes and, where indicated, respiratory-muscle strength are needed to separate a technique artifact from genuine weakness.' },
+      { id: 'facial-weakness-leak', weight: 'major', text: 'A leak at the lips makes the affected maneuvers unacceptable and reduces measured FVC, FEV1 and peak expiratory flow. Neuromuscular weakness also slows the rise to peak expiratory flow, so the back-extrapolated volume may exceed its limit; in that setting, the operator may override the automatic acceptability flag (ATS/ERS 2019).' },
+      { id: 'weakness-true-low-fvc', weight: 'major', text: 'Facial or bulbar weakness often accompanies generalized neuromuscular disease, and respiratory-muscle weakness itself lowers FVC with a preserved or elevated FEV1/FVC ratio. A low FVC should therefore not be attributed to the leak alone: lung volume measurements and, where indicated, respiratory-muscle strength testing are needed to distinguish technique artifact from true weakness.' },
     ],
     decoyCaveats: [{ id: 'decoy-weakness-parenchymal', text: 'The low FVC indicates parenchymal lung disease.' }],
     confidence: 'medium', source: 'SPEC-09; S1; S24',
@@ -269,7 +269,7 @@ export const REFERENCE_SCENARIOS = [
     weight: 0.8,
     effects: { maneuver: { effort: { fvc: [0.85, 0.93], fev1: [0.83, 0.92], r: [0.07, 0.12] }, faultProb: { 'variable-effort': 0.5, 'early-termination': 0.3 } } },
     caveats: [
-      { id: 'coop-submaximal-unreliable', weight: 'major', text: 'Inability to understand or follow directions usually leads to submaximal and variable results (ATS/ERS 2019). FEV1, FVC and peak flow are lowered and the ratio is unreliable. A low grade lowers confidence in the numbers and does not establish disease.' },
+      { id: 'coop-submaximal-unreliable', weight: 'major', text: 'Inability to understand or follow instructions usually leads to submaximal and variable results (ATS/ERS 2019). FEV1, FVC, and peak expiratory flow are reduced, and the FEV1/FVC ratio is unreliable. A low quality grade reduces confidence in the measurements and does not establish disease.' },
     ],
     decoyCaveats: [{ id: 'decoy-coop-airflow', text: 'The low flows demonstrate severe airflow obstruction.' }],
     confidence: 'high', source: 'SPEC-11; S1',
@@ -284,7 +284,7 @@ export const REFERENCE_SCENARIOS = [
     weight: 0.9,
     effects: { maneuver: { effort: { fvc: [0.94, 0.98], fev1: [0.94, 0.98], r: [0.05, 0.09] }, faultProb: { 'variable-effort': 0.5, 'slow-start': 0.35, 'early-termination': 0.25 } } },
     caveats: [
-      { id: 'anxiety-variable-effort', weight: 'major', text: 'Anxiety produces hesitant starts, early stops and variable effort, lowering flows and repeatability. When the loops differ from blow to blow, technique contributes to the values, and airway disease cannot be excluded or confirmed from this session; a repeat with better coaching separates the two.' },
+      { id: 'anxiety-variable-effort', weight: 'major', text: 'Anxiety produces hesitant starts, early termination, and variable effort, reducing flows and worsening repeatability. When flow-volume loops vary from maneuver to maneuver, technique contributes to the values, and airway disease cannot be excluded or confirmed from this session; repeat testing with better coaching helps distinguish poor technique from airway disease.' },
     ],
     decoyCaveats: [{ id: 'decoy-anxiety-dlco', text: 'The hyperventilation raised the DLCO.' }],
     confidence: 'low', source: 'SPEC-11; S1; thin evidence beyond S1',
@@ -299,7 +299,7 @@ export const REFERENCE_SCENARIOS = [
     weight: 0.6,
     effects: { preTest: { notes: 'chest-wall pain' }, maneuver: { effort: { fvc: [0.86, 0.94], fev1: [0.88, 0.95], r: [0.06, 0.1] }, faultProb: { 'early-termination': 0.35 } } },
     caveats: [
-      { id: 'pain-limits-inspiration', weight: 'major', text: 'Pain on deep inspiration limits inflation before the blast and shortens expiration, lowering FVC and FEV1 with a preserved ratio. Restrictive-looking spirometry from pain does not establish a low TLC, which needs lung volumes.' },
+      { id: 'pain-limits-inspiration', weight: 'major', text: 'Pain on deep inspiration limits lung inflation before forced expiration and shortens expiration, reducing FVC and FEV1 with a preserved FEV1/FVC ratio. A restrictive-appearing spirometric pattern caused by pain does not establish restriction, which requires TLC measurement on lung volume testing.' },
     ],
     decoyCaveats: [{ id: 'decoy-pain-obstruction', text: 'The low FEV1 reflects airway obstruction caused by the injury.' }],
     confidence: 'low', source: 'PRE-14 pain mechanism; S1; mem',
@@ -321,7 +321,7 @@ export const REFERENCE_SCENARIOS = [
     },
     vars: (fx) => ({ elev: String(fx.preTest.elevationM) }),
     caveats: [
-      { id: 'altitude-dlco-unadjusted', weight: 'minor', text: 'DLCO depends on the alveolar oxygen tension. At altitude the lower alveolar PO2 reduces competition between oxygen and CO for hemoglobin, so an unadjusted DLCO is higher than at sea level, whether or not the patient lives there; an altitude adjustment is expected. The size of the simulated rise follows the laboratory elevation and is unverified. Long residence may add other changes that are not simulated, and the evidence is limited and partly conflicting. No source was found for adjusting the spirometry reference values.' },
+      { id: 'altitude-dlco-unadjusted', weight: 'minor', text: 'DLCO depends on the alveolar oxygen tension. At altitude, the lower alveolar PO2 reduces competition between oxygen and CO for hemoglobin, so an unadjusted DLCO is higher than at sea level whether or not the patient lives at altitude, and an adjustment for barometric pressure is expected. The size of the simulated rise follows the laboratory elevation and is unverified. Long residence at altitude may add other changes that are not simulated, and the evidence is limited and partly conflicting. No source was found for adjusting the spirometry reference values.' },
     ],
     decoyCaveats: [{ id: 'decoy-altitude-spirometry', text: 'The altitude invalidates the spirometry because the flows are not corrected.' }],
     confidence: 'low', source: 'SPEC-18; S23 (search summaries)',
@@ -329,7 +329,7 @@ export const REFERENCE_SCENARIOS = [
   scenario({
     id: 'body-obesity', category: 'Obesity',
     variants: [
-      'BMI {bmi} kg/m2. Difficulty with a deep breath out to residual volume.',
+      'BMI {bmi} kg/m2. Difficulty exhaling completely to residual volume.',
       'Weight {weight} kg, BMI {bmi} kg/m2; tidal breathing shallow while seated.',
       'Anthropometry: BMI {bmi} kg/m2; pt short of breath on exertion.',
     ],
@@ -339,7 +339,7 @@ export const REFERENCE_SCENARIOS = [
     effects: { volumes: { ervMult: [0.8, 0.92], frcMult: [0.9, 0.97] }, physiology: { fvcMult: [0.97, 1.0] } },
     vars: (fx, c) => ({ bmi: c.bmi.toFixed(1), weight: String(c.d.weightKg) }),
     caveats: [
-      { id: 'obesity-low-erv-not-restriction', weight: 'major', text: 'Obesity lowers ERV and FRC while TLC is preserved except in severe obesity. Low ERV with a normal TLC is an obesity pattern and not restriction, and a low FVC with a normal ratio needs TLC before restriction is named.' },
+      { id: 'obesity-low-erv-not-restriction', weight: 'major', text: 'Obesity lowers ERV and FRC, while TLC is preserved except in severe obesity. A low ERV with a normal TLC reflects obesity rather than restriction, and a low FVC with a normal FEV1/FVC ratio requires a TLC measurement before restriction can be identified.' },
     ],
     decoyCaveats: [{ id: 'decoy-obesity-dlco-unreliable', text: 'The obesity makes the diffusing capacity unreliable.' }],
     confidence: 'medium', source: 'SPEC-19; S19',
@@ -347,7 +347,7 @@ export const REFERENCE_SCENARIOS = [
   scenario({
     id: 'body-obesity-note', category: 'Obesity',
     variants: [
-      'BMI {bmi} kg/m2. Difficulty with a deep breath out to residual volume.',
+      'BMI {bmi} kg/m2. Difficulty exhaling completely to residual volume.',
       'Weight {weight} kg, BMI {bmi} kg/m2; tidal breathing shallow while seated.',
       'Anthropometry: BMI {bmi} kg/m2; short of breath on exertion.',
     ],
@@ -356,7 +356,7 @@ export const REFERENCE_SCENARIOS = [
     exclusive: 'bmi',
     vars: (fx, c) => ({ bmi: c.bmi.toFixed(1), weight: String(c.d.weightKg) }),
     caveats: [
-      { id: 'obesity-low-erv-not-restriction', weight: 'major', text: 'Obesity lowers ERV and FRC while TLC is preserved except in severe obesity. Low ERV with a normal TLC is an obesity pattern and not restriction, and a low FVC with a normal ratio needs TLC before restriction is named.' },
+      { id: 'obesity-low-erv-not-restriction', weight: 'major', text: 'Obesity lowers ERV and FRC, while TLC is preserved except in severe obesity. A low ERV with a normal TLC reflects obesity rather than restriction, and a low FVC with a normal FEV1/FVC ratio requires a TLC measurement before restriction can be identified.' },
     ],
     decoyCaveats: [{ id: 'decoy-obesity-dlco-unreliable', text: 'The obesity makes the diffusing capacity unreliable.' }],
     confidence: 'medium', source: 'SPEC-19; S19',
@@ -372,7 +372,7 @@ export const REFERENCE_SCENARIOS = [
     weight: 3,
     vars: (fx, c) => ({ hb: c.hb.toFixed(1) }),
     caveats: [
-      { id: 'anemia-dlco-adjusted', weight: 'major', text: 'Low hemoglobin lowers the measured DLCO and KCO while VA is unchanged. The reported DLCO is adjusted for hemoglobin, so a low measured value can be normal after the adjustment. The adjustment formula used in this tool has not been checked against the 2017 standard.' },
+      { id: 'anemia-dlco-adjusted', weight: 'major', text: 'Low hemoglobin lowers the measured DLCO and KCO while VA is unchanged. The measured values are therefore compared with a reference adjusted for hemoglobin, as the 2017 standard recommends, so a DLCO that is low against the unadjusted reference can be within normal limits.' },
     ],
     decoyCaveats: [{ id: 'decoy-anemia-va', text: 'The anemia lowers the VA.' }],
     confidence: 'medium', source: 'SPEC-20; S22',
@@ -387,7 +387,7 @@ export const REFERENCE_SCENARIOS = [
     weight: byArchetype({ anemia: 5 }, 0.5),
     effects: { dlco: { hbAvailable: false } },
     caveats: [
-      { id: 'hb-missing-dlco-unadjusted', weight: 'major', text: 'The DLCO is reported without hemoglobin adjustment. Low hemoglobin lowers the unadjusted DLCO and high hemoglobin raises it, so how much of a reduction reflects anemia cannot be apportioned until the hemoglobin is known. A markedly low DLCO is still reported as impaired gas transfer and is not set aside for want of a hemoglobin value.' },
+      { id: 'hb-missing-dlco-unadjusted', weight: 'major', text: 'The DLCO is reported without hemoglobin adjustment. Low hemoglobin reduces the unadjusted DLCO and high hemoglobin increases it, so the contribution of anemia to a reduction cannot be determined until the hemoglobin concentration is known. A markedly low DLCO is still reported as impaired gas transfer and is not disregarded because a hemoglobin value is unavailable.' },
     ],
     decoyCaveats: [{ id: 'decoy-hb-missing-va', text: 'The missing hemoglobin makes the VA unreliable.' }],
     confidence: 'medium', source: 'DLC-10; S2; S22',

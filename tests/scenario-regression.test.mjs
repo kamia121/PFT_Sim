@@ -15,7 +15,7 @@ test('reviewed case snapshots are explicit for every supported generator; histor
   const original = fs.readFileSync(new URL('./fixtures/baseline-case-hashes.json', import.meta.url));
   assert.equal(createHash('sha256').update(original).digest('hex'),stored.originalFixtureSha256);
   assert.equal(stored.numericDecimalPlaces,SNAPSHOT_DECIMAL_PLACES);
-  assert.deepEqual(Object.keys(stored.versions),['2','3','4','5']);
+  assert.deepEqual(Object.keys(stored.versions),['2','3','4','5','6']);
   assert.equal(Number(Object.keys(stored.versions).at(-1)),GENERATOR_VERSION,'the default generator must have a reviewed snapshot');
   for(const [version,rows] of Object.entries(stored.versions)) {
     assert.equal(rows.length,50);assert.equal(BASELINE_DESCRIPTORS.length,50);
@@ -40,7 +40,7 @@ test('explicit scenario level none equals the plain case within each supported g
 });
 
 test('a case with scenarios shares its demographics and true physiology with the plain case', () => {
-  for (const row of stored.versions['5'].slice(0, 20)) {
+  for (const row of stored.versions[String(GENERATOR_VERSION)].slice(0, 20)) {
     const { sha256, ...descriptor } = row;
     const plain = buildCase(descriptor, ds);
     const s = buildCase({ ...descriptor, scenarioLevel: 'moderate' }, ds);

@@ -51,7 +51,7 @@ test('reported FIVC uses all confirmed observations while expiratory selection o
 });
 
 test('default acquired records stay unassessed despite rendered display limbs, with no invented report FIVC',()=>{
- const c=buildCase({seed:3,archetype:'normal',technique:'good'},ds);
+ const c=buildCase({v:5,seed:3,archetype:'normal',technique:'good'},ds);
  for(const set of [c.spirometry.pre,c.spirometry.post].filter(Boolean)){
   assert.equal(set.summary.fivc,null);assert.equal(set.summary.fivcAssessment.notAssessed,set.maneuvers.length);
   assert.ok(set.summary.evaluations.every(e=>e.fivc.status==='not-assessed'));
@@ -59,7 +59,7 @@ test('default acquired records stay unassessed despite rendered display limbs, w
  const a=interpret(c.report,resolveReference),model=buildReportModel(c,a,{resolve:resolveReference,includeGrades:true});
  const tables=allTables(model);assert.ok(!tables.find(t=>t.id==='spirometry').rows.some(r=>r.id==='fivc'));
  assert.match(tables.find(t=>t.id==='maneuvers-pre').footnote,/FIVC check not assessed/);
- assert.match(renderReportHtml(model),/Synthetic display limbs are not measurements/);
+ assert.match(renderReportHtml(model),/no maximal inspiration was recorded after the expiration/);
  assert.match(toCsv(model),/FIVC check not assessed/);
 });
 

@@ -82,7 +82,7 @@ test('the loop keeps 2 L/s as long as 1 L in the panel and draws no lower-limit 
     const xs = [...g.matchAll(new RegExp(`<line x1="([\\d.]+)" y1="[\\d.]+" x2="\\1" y2="[\\d.]+" stroke="${grid}"`, 'g'))].map((m) => Number(m[1]));
     const ys = [...g.matchAll(new RegExp(`<line x1="[\\d.]+" y1="([\\d.]+)" x2="[\\d.]+" y2="\\1" stroke="${grid}"`, 'g'))].map((m) => Number(m[1]));
     const dx = xs[1] - xs[0], dy = Math.abs(ys[1] - ys[0]);
-    assert.ok(Math.abs(dy - dx) < 0.25 || Math.abs(dy - 2 * dx) < 0.25 || Math.abs(dy - 2.5 * dx) < 0.3, `1 L = ${dx} px, y step = ${dy} px`);
+    assert.ok(Math.abs(dy - dx) < 0.25 || Math.abs(dy - dx / 2) < 0.25 || Math.abs(dy - 2 * dx) < 0.25 || Math.abs(dy - 2.5 * dx) < 0.3, `1 L = ${dx} px, y step = ${dy} px`);
     assert.ok(!/LLN|lower limit/i.test(svg));
   }
 });
@@ -96,9 +96,10 @@ test('the predicted curve is built from the equation-backed FVC and FEV1 and is 
     assert.equal(p.fvc, cd.interp.measures.fvc.predicted);
     assert.equal(p.fev1, cd.interp.measures.fev1.predicted);
     assert.ok(Math.abs(p.v[p.v.length - 1] - p.fvc) < 1e-9, 'the curve ends at the predicted FVC');
-    assert.deepEqual(p.points.map((x) => x.name), ['FEV1', 'FVC'], 'only equation-backed points: no PEF equation is loaded');
+    assert.deepEqual(p.points.map((x) => x.name), ['FEV1', 'FVC', 'PEF'], 'every point has an equation');
+    assert.ok(Math.abs(p.pef - cd.interp.flows.pef.predicted) < 0.01 * p.pef, 'the curve peaks at the predicted PEF');
     const label = predictedLabel(p);
-    assert.ok(/^Predicted, constructed from FEV1 and FVC/.test(label));
+    assert.ok(/^Predicted, constructed from FEV1, FVC and PEF/.test(label));
     assert.ok(label.includes(equation === 'GLI2012' ? 'GLI-2012' : 'GLI Global 2022'));
     const svg = panel.render(data, { palette: PALETTES.white });
     assert.ok(svg.includes(label.replace(/&/g, '&amp;')));

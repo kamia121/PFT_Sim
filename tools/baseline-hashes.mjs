@@ -9,8 +9,11 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { loadDatasets } from '../src/reference/load.js';
-import { ARCHETYPES, TECHNIQUE_LEVELS } from '../src/core/descriptor.js';
+import { archetypesOf, TECHNIQUE_LEVELS } from '../src/core/descriptor.js';
 import { buildCase } from '../src/core/case.js';
+
+/** The historical descriptors cover the archetypes every version can make. */
+const ARCHETYPES = archetypesOf(2);
 
 export const BASELINE_DESCRIPTORS = Array.from({ length: 50 }, (_, i) => ({
   seed: 1000 + 37 * i,

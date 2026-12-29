@@ -16,7 +16,7 @@
  * depend on the case's values, its key or the stage; they carry no footnote, no comment and no control.
  */
 import { esc } from './format.js';
-import { PRACTICE_QUESTIONS, hasData, questionLabel } from './answers.js';
+import { PRACTICE_QUESTIONS, questionsFor, hasData, questionLabel } from './answers.js';
 import * as R from './render.js';
 import { challengeField, challengeRowField, isMultiItem, isStatementItem } from './collect.js';
 import { interpretationFor } from '../report/statement.js';
@@ -49,7 +49,7 @@ function optionHtml({ name, type, value, label, checked, disabled }) {
 }
 
 function structuredFieldsets(c, structured, locked, excerpts = {}) {
-  return PRACTICE_QUESTIONS.map((q) => {
+  return questionsFor(c, PRACTICE_QUESTIONS).map((q) => {
     const na = !hasData(c, q.id);
     const opts = q.options.map(([v, l]) => optionHtml({ name: q.id, type: 'radio', value: v, label: l, checked: structured[q.id] === v, disabled: locked })).join('');
     return `<fieldset><legend>${esc(questionLabel(c, q))}</legend>${na ? '' : excerpts[q.id] ?? ''}${na ? '<p class="muted">Not performed in this case.</p>' : ''}${opts}</fieldset>`;
@@ -62,6 +62,7 @@ function structuredFieldsets(c, structured, locked, excerpts = {}) {
  */
 export const EXCERPTS = {
   pattern: [['spirometry', ['fvc', 'fev1', 'fev1_fvc'], ['pre', 'lln', 'z']], ['volumes', ['tlc'], ['result', 'lln', 'z']]],
+  loop: [['spirometry', ['pef', 'fef50', 'fif50', 'fif50_fef50'], ['pre', 'lln', 'pct']]],
   severity: [['spirometry', ['fev1'], ['pre', 'z', 'pct']], ['volumes', ['tlc'], ['result', 'z']]],
   // The 2022 rule reads the change as a percentage of the predicted value: the sheet's own change column, computed from the unrounded values
   // (the difference of the two rounded %Pred cells can differ from it by up to a point).

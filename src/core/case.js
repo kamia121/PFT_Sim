@@ -8,12 +8,14 @@ import { resolveDescriptor } from './descriptor.js';
 import { generatePhysiology, hbFactor, ANCHOR } from './physiology.js';
 import { selectScenarios, applyScenarios, emptyScenario } from '../scenarios/apply.js';
 import { generateManeuvers } from './maneuver.js';
+import { generateManeuvers6 } from './maneuver6.js';
 import { createStream } from './prng.js';
 import { createReference } from '../reference/gli.js';
 import { buildPleth, buildMeasuredPleth } from './pleth.js';
 import { buildDlcoReplicates } from './dlco-replicates.js';
 import { buildDlcoTrace } from './dlco-trace.js';
 import { interpret, LLN_Z } from '../interpret/interpret.js';
+import { classifyLoop } from '../interpret/loop.js';
 
 const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
 /** Loop shape from the true ratio: more scooped (smaller k) with more obstruction. */
@@ -37,7 +39,9 @@ export function buildCase(input, datasets) {
   const lab = plan ? plan.demographics() : { heightCm: d.heightCm, sex: d.sex, group: d.group, hbGdl: d.hbGdl };
   const eff = plan ? plan.physiology(truth) : truth;
 
-  const pre = generateManeuvers(d.seed, { fvc: eff.fvc, fev1: eff.fev1, k: shapeFor(eff.ratio), T: durationFor(eff.ratio), technique: d.technique, prefix: 'maneuver', scenario: plan?.maneuver('pre') ?? null });
+  /** Version 6 solves each blow for peak flow as well; earlier versions keep their own generator. An acute change in FEV1 carries PEF with it. */
+  const forcedSet = (o, pef) => generateManeuvers6(d.seed, { ...o, flow: { ...truth.flow, pef } });
+  const pre = d.v >= 6 ? forcedSet({ fvc: eff.fvc, fev1: eff.fev1, technique: d.technique, prefix: 'maneuver', scenario: plan?.maneuver('pre') ?? null }, truth.flow.pef * (eff.fev1 / truth.fev1)) : generateManeuvers(d.seed, { fvc: eff.fvc, fev1: eff.fev1, k: shapeFor(eff.ratio), T: durationFor(eff.ratio), technique: d.technique, prefix: 'maneuver', scenario: plan?.maneuver('pre') ?? null });
 
   // A bronchodilator study follows when the baseline is obstructive, in the bronchodilator archetype,
   // and occasionally otherwise, as in a laboratory that tests on clinical suspicion.
@@ -46,9 +50,9 @@ export function buildCase(input, datasets) {
     const perform = createStream(d.seed, 'bd-decision').uniform();
     const patient = { age: d.age, sex: lab.sex, heightCm: lab.heightCm, group: lab.group };
     const ratioZ = pre.summary.ratio ? resolveReference('fev1_fvc', { ...patient, measured: pre.summary.ratio }, 'GLIglobal').z : 0;
-    if (['obstruction', 'mixed', 'bd-discordant'].includes(d.archetype) || ratioZ < LLN_Z || perform < 0.15 || plan?.forcePostBd) {
+    if (['obstruction', 'mixed', 'bd-discordant', 'central-airway'].includes(d.archetype) || ratioZ < LLN_Z || perform < 0.15 || plan?.forcePostBd) {
       const ratioPost = eff.post.fev1 / eff.post.fvc;
-      post = generateManeuvers(d.seed, { fvc: eff.post.fvc, fev1: eff.post.fev1, k: shapeFor(ratioPost), T: durationFor(ratioPost), technique: d.technique, prefix: 'post', earlyStop: eff.post.earlyStop, scenario: plan?.maneuver('post') ?? null });
+      post = d.v >= 6 ? forcedSet({ fvc: eff.post.fvc, fev1: eff.post.fev1, technique: d.technique, prefix: 'post', earlyStop: eff.post.earlyStop, scenario: plan?.maneuver('post') ?? null }, truth.flow.postPef * (eff.post.fev1 / truth.post.fev1)) : generateManeuvers(d.seed, { fvc: eff.post.fvc, fev1: eff.post.fev1, k: shapeFor(ratioPost), T: durationFor(ratioPost), technique: d.technique, prefix: 'post', earlyStop: eff.post.earlyStop, scenario: plan?.maneuver('post') ?? null });
     }
   }
 
@@ -78,7 +82,7 @@ export function buildCase(input, datasets) {
   const dlcoModelTlcRatio = d.v >= 3 && volumes && plan?.merged.volumes.vaFollowsTlc ? volumes.tlc / tlcBeforeScenario : 1;
   let pleth = null;
   if (volumes) {
-    pleth = (d.v >= 3 ? buildMeasuredPleth : buildPleth)({ age: d.age, fvcL: pre.summary.fvc, seed: d.seed, truth: { ...truth, frc: volumes.frc }, volumes, technique: d.technique, scenario: traceScenario, ratioZ: trueRatioZ });
+    pleth = (d.v >= 3 ? buildMeasuredPleth : buildPleth)({ age: d.age, fvcL: pre.summary.fvc, seed: d.seed, truth: { ...truth, frc: volumes.frc }, volumes, technique: d.technique, scenario: traceScenario, ratioZ: trueRatioZ, ...(truth.flow?.site ? { centralSeverity: d.severity } : {}) });
     volumes = pleth.suggestedVolumes;
   }
 
@@ -136,6 +140,12 @@ export function buildCase(input, datasets) {
     grades: { fev1: pre.summary.grades.fev1, fvc: pre.summary.grades.fvc, postFev1: post?.summary.grades.fev1, postFvc: post?.summary.grades.fvc },
   };
 
+  if (d.v >= 6) {
+    // Flows with a reference but no part in the pattern key, and the contour of the loop (src/interpret/loop.js).
+    const s = pre.summary, q = post?.summary;
+    report.flows = { pef: s.pef, fef2575: s.fef2575, post: q ? { pef: q.pef, fef2575: q.fef2575 } : null };
+    report.loop = classifyLoop(pre);
+  }
   let scenario = emptyScenario(d);
   if (plan) {
     // Caveat ids travel with the report so that interpret() carries them into the key (key.caveatIds).
@@ -170,4 +180,6 @@ export const EXPECTED_PATTERN = {
   anemia: ['normal'],
   'obesity-low-erv': ['normal', 'nonspecific'],
   'bd-discordant': ['obstruction'],
+  // Spirometry is normal in a mild lesion and obstructive once the ceiling cuts into the first second.
+  'central-airway': ['normal', 'obstruction'],
 };

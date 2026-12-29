@@ -5,3 +5,5 @@
 Columns: `equation` (GLI2012 or GLIglobal), `ethnicity` (GLI-2012 code 1 to 5; NA for GLI Global), `param` (FEV1, FVC, FEV1FVC), `gender` (1 male, 2 female), `age` in years, `height_cm`, `pred` and `lln` in liters (ratio for FEV1FVC), and `z80`, the z-score of a measured value equal to 80% of `pred`.
 
 These vectors can check a port of the GLI tables but cannot create one. The reference module that reads them is not written yet because the GLI lookup tables have not been supplied.
+
+`rspiro-flow-vectors.csv` holds the same quantities for FEF25-75 (GLI-2012, five groups) and PEF (NHANES III, Caucasian; no z-score), produced by `scripts/make-flow-vectors.R` with rspiro 0.5 on R 4.3.3. `tests/flow-vectors.test.mjs` compares the reference module with it and records the known differences.

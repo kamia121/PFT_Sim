@@ -73,13 +73,14 @@ test('every number cell of the sheet equals the report model cell text', () => {
   }
 });
 
-test('FEF25-75 is printed without a reference value', () => {
+test('FEF25-75 is printed with its GLI-2012 reference and is never flagged', () => {
   const { html } = sheet('obstruction');
   const fef = cells(html).filter((x) => x.r === 'fef2575');
   assert.ok(fef.length >= 3);
-  for (const c of fef) if (!['index', 'pre', 'post'].includes(c.c)) assert.equal(c.text, '', c.c);
+  for (const k of ['lln', 'z']) assert.match(fef.find((c) => c.c === k).text, /\d/, k);
+  assert.ok(fef.every((c) => !c.flag));
   assert.ok(fef.find((c) => c.c === 'pre').text !== '');
-  assert.match(html, /FEF25-75 has no reference value/);
+  assert.doesNotMatch(html, /FEF25-75 has no reference value/);
 });
 
 test('no quality statement, grade or acceptability text when showQualityLines is false', () => {
@@ -126,7 +127,7 @@ test('flags: lln marks values below the LLN and above the ULN of the two-sided i
     }
     // Post-bronchodilator z-scores come from the model's table.
     const sp = model.sections.find((s) => s.id === 'spirometry').tables[0];
-    for (const row of sp.rows.filter((r) => Number.isFinite(r.postZ))) assert.equal(got.find((x) => x.r === row.id && x.c === 'postZ').flag, row.postZ < LLN_Z ? 'low' : null, `${name}: post ${row.id}`);
+    for (const row of sp.rows.filter((r) => Number.isFinite(r.postZ))) assert.equal(got.find((x) => x.r === row.id && x.c === 'postZ').flag, !row.noFlag && row.postZ < LLN_Z ? 'low' : null, `${name}: post ${row.id}`);
     assert.match(html, /printed in bold red/);
     const none = sheet(name, { flags: 'none' }).html;
     assert.ok(!/data-flag|class="[^"]*\bflag\b/.test(none), `${name}: no flags`);
