@@ -48,7 +48,7 @@ test('a flow ceiling flattens the start of the expiration and lowers PEF more th
   assert.ok(index({ fev1: fev1(c), pef: peakFlow6(c).pef }) <= 1000 / 60 + 0.1, 'FEV1 in one second cannot exceed PEF times one second');
 });
 
-test('a hesitant start gives the asked back-extrapolated volume, keeps the FVC and never exceeds the flow of the same lung', () => {
+test('a hesitant start gives the asked back-extrapolated volume, keeps the FVC and returns to the flow of the same lung', () => {
   const timeAt = (c, v) => { let lo = 0, hi = c.T; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (volume6(c, m) < v) lo = m; else hi = m; } return lo; };
   for (const [fvc, fev1, pef, ceiling] of [[5, 4, 9.5], [4, 1.9, 4.5], [3, 1.45, 3.2], [2.3, 1.9, 6.5], [5, 4, 9.5, 3]]) for (const k of [0.8, 1.5, 2.2]) {
     const lung = solveCurve6({ fvc, fev1, pef, r: 0.035, T: 12 }).curve, base = ceiling ? withCeiling(lung, { flow: ceiling }) : lung;
@@ -56,7 +56,12 @@ test('a hesitant start gives the asked back-extrapolated volume, keeps the FVC a
     assert.ok(Math.abs(backExtrapolation(c).bev - bev) < 0.005, `BEV ${backExtrapolation(c).bev} for ${bev}`);
     assert.ok(Math.abs(volume6(c, c.T) - fvc) < 0.003, `FVC ${volume6(c, c.T)}`);
     assert.ok(peakFlow6(c).pef < peakFlow6(base).pef);
-    for (let v = 0.05; v < 0.95; v += 0.05) assert.ok(flow6(c, timeAt(c, v * fvc)) <= flow6(base, timeAt(base, v * fvc)) * (1 + 1e-6), `flow at ${v}`);
+    // In obstruction part of the early peak waits for the blast, so flow exceeds that of the unhesitant blow there by a bounded amount.
+    const delayed = base.w > 0 && !ceiling, out = delayed ? volume6(c, c.hesitation.d + 0.6) / fvc : 0;
+    for (let v = 0.05; v < 0.95; v += 0.05) {
+      const excess = flow6(c, timeAt(c, v * fvc)) / flow6(base, timeAt(base, v * fvc)) - 1;
+      assert.ok(excess <= (delayed && v < out ? 0.25 : 0.005), `flow at ${v}: ${excess}`);
+    }
     for (let t = 0.05, h = 1e-4; t < 3; t += 0.13) assert.ok(Math.abs((volume6(c, t + h) - volume6(c, t - h)) / (2 * h) - flow6(c, t)) < 0.02 * peakFlow6(c).pef, `flow is the slope of volume at ${t}`);
   }
 });
@@ -163,4 +168,18 @@ test('after a slow start the glottis closes after the blast has begun, and the f
     assert.ok(m.fvc > 2 * m.bev, `FVC ${m.fvc} against a BEV of ${m.bev}`);
   }
   assert.ok(n >= 5, `${n} blows`);
+});
+
+test('a slow start lowers peak flow about as much as in recorded slow blows where these exist (research/nhanes-slow-starts)', () => {
+  const loss = { mild: [], severe: [] };
+  for (const archetype of ['obstruction', 'mixed', 'bd-discordant']) for (const c of sample(archetype, 40, { technique: 'fair' })) {
+    const ms = c.spirometry.pre.maneuvers.filter((m) => !m.faults.includes('cough') && !m.faults.includes('glottic-closure'));
+    const mean = (x, k) => x.reduce((s, m) => s + m[k], 0) / x.length;
+    const slow = ms.filter((m) => m.bev > Math.max(0.1, 0.05 * m.fvc)), prompt = ms.filter((m) => !slow.includes(m));
+    if (!slow.length || prompt.length < 2) continue;
+    loss[mean(prompt, 'fev1') / mean(prompt, 'fvc') < 0.5 ? 'severe' : 'mild'].push(1 - mean(slow, 'pef') / mean(prompt, 'pef'));
+  }
+  const of = (k) => `${k}: ${loss[k].length} sessions, median loss ${quantile(loss[k], 0.5)}`;
+  assert.ok(loss.mild.length >= 8 && quantile(loss.mild, 0.5) > 0.2 && quantile(loss.mild, 0.5) < 0.42, of('mild'));
+  assert.ok(loss.severe.length >= 8 && quantile(loss.severe, 0.5) < 0.55, of('severe'));
 });
