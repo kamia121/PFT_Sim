@@ -120,7 +120,9 @@ function limitationsItem(prep, seed) {
   const pool = fb.decoyCaveats.filter((d) => !liveTopics.has(d.topic) && !trueTexts.has(d.text));
   const target = truths.length ? truths.reduce((t, x) => t + x.text.length, 0) / truths.length : 170;
   // Four substantive decoys keep the none-of-these option from rewarding a select-all-substantive strategy.
-  const want = Math.max(4, 6 - truths.length);
+  // With five applicable statements three decoys suffice, because the score is chance-corrected and "none" is not in question;
+  // the item then has at most nine options.
+  const want = truths.length >= 5 ? 3 : Math.max(4, 6 - truths.length);
   // Match the range of true-option lengths, rather than only their mean: an unusually long
   // source qualification should not make the longest option an answer cue.
   const targets = truths.length ? truths.map((t) => t.text.length).sort((a, b) => b - a) : [target];

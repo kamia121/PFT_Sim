@@ -4,14 +4,14 @@
  *   - the expiration lasts until the volume-time plateau (less than 0.025 L in one second) plus a short margin, and at most about
  *     16 s, so young and restricted lungs empty in 4 to 7 s and obstructed lungs need 10 s or more;
  *   - early termination stops at a fraction of the plateau time, so it always leaves the plateau unmet;
- *   - a slow start is made by delaying the rise of flow until the back-extrapolated volume reaches a drawn value;
+ *   - a slow start is a small leak of air before the blast, sized so that the back-extrapolated volume reaches a drawn value;
  *   - central and upper airway obstruction places a ceiling on expiratory flow, inspiratory flow or both;
  *   - the maximal inspiration that follows the blow is recorded, so the 2019 comparison of FIVC with FVC is applied.
  * Fault probabilities are those of maneuver.js. Magnitudes are simulator choices.
  */
 import { createStream } from './prng.js';
 import { volume, flow, backExtrapolation, timeAtVolume, peakFlow } from './curve.js';
-import { solveCurve6, plateauTime, withCeiling, root } from './curve6.js';
+import { solveCurve6, plateauTime, withCeiling, withHesitation } from './curve6.js';
 import { summarizeSession } from './quality.js';
 import { recordInspiration } from './inspiratory6.js';
 import { SPIROMETRY_2019 as S } from './standards.js';
@@ -19,12 +19,14 @@ import { SPIROMETRY_2019 as S } from './standards.js';
 const FAULT_RATE = { good: 0.05, fair: 0.2, poor: 0.45 };
 const MAX_MANEUVERS = 8;
 const DECLINE_STOP_FRACTION = 0.8;
+/** Time constant (s) with which the blast develops after a leak. */
+const HESITANT_RISE = 0.05;
 /** Longest expiration drawn (s): just beyond the 15 s at which the 2019 standard accepts the end of the test without a plateau. */
 const FET_MAX = [15.1, 16.4];
 
 /** Scenario faults (names as in SCENARIO_FAULTS of maneuver.js). `stopFraction` is a fraction of the plateau time. */
 const FAULTS = {
-  'slow-start': (s, g) => { s.bevOfLimit = g.range(1.3, 2.2); s.pefT *= g.range(0.6, 0.8); },
+  'slow-start': (s, g) => { s.bevOfLimit = g.range(1.3, 2.2); s.leak = g.range(0.3, 0.9); },
   'early-termination': (s, g) => { s.stopFraction = Math.min(s.stopFraction, g.range(0.35, 0.7)); },
   'no-plateau': (s, g) => { s.stopFraction = Math.min(s.stopFraction, g.range(0.6, 0.85)); },
   'variable-effort': (s, g) => { const f = g.range(0.82, 0.95); s.fvcT *= f; s.fev1T *= f; s.pefT *= f * f; },
@@ -52,16 +54,10 @@ function curveToPlateau(targets, r, margin, tMax, tFirst, near = null) {
   return curve;
 }
 
-/** A delayed rise of flow whose back-extrapolated volume is `bevTarget` liters. */
-function curveWithBev(targets, bevTarget, margin, tMax, tFirst, near) {
-  const lo = 0.04, hi = 1.6;
-  const T = Math.max(tFirst, 6);
-  let last = near;
-  const err = (r) => backExtrapolation((last = solveCurve6({ ...targets, r, T, near: last }).curve)).bev - bevTarget;
-  const a = err(lo), b = err(hi);
-  const r = a >= 0 ? lo : b <= 0 ? hi : root(err, lo, hi, a, b, 1e-3);
-  return curveToPlateau(targets, r, margin, tMax, T, last);
-}
+/** The blow after a leak that brings the back-extrapolated volume to the drawn multiple of the 2019 limit. */
+const hesitant = (curve, st) => withHesitation(curve, {
+  bev: st.bevOfLimit * Math.max(S.bevFractionOfFvc.value * st.fvcT, S.bevAbsoluteLiters.value), seconds: st.leak, rise: HESITANT_RISE,
+});
 
 function tabulate(curve, tStop, faults, glottisClosedAt) {
   const { t0, bev } = backExtrapolation(curve);
@@ -109,11 +105,11 @@ export function generateManeuvers6(seed, { fvc, fev1, flow: fl, technique, prefi
     const margin = rng.range(0.3, 2.5);
     const st = {
       fvcT: fvc * Math.exp(cv * common), fev1T: fev1 * Math.exp(cv * (0.9 * common + 0.44 * indep)), pefT: 0,
-      r: fl.rise * Math.exp(0.12 * riseNoise), bevOfLimit: null, stopFraction: Infinity, glottisClosedAt: null, pauseSeconds: null, belowTlc: false,
+      r: fl.rise * Math.exp(0.12 * riseNoise), bevOfLimit: null, leak: null, stopFraction: Infinity, glottisClosedAt: null, pauseSeconds: null, belowTlc: false,
     };
     st.pefT = fl.pef * (st.fev1T / fev1) * Math.exp(1.5 * cv * pefNoise);
     const p = FAULT_RATE[technique];
-    if (rng.chance(p)) { faults.push('slow-start'); st.bevOfLimit = rng.range(0.7, 2); st.pefT *= rng.range(0.6, 0.85); }
+    if (rng.chance(p)) { faults.push('slow-start'); st.bevOfLimit = rng.range(0.7, 2); st.leak = rng.range(0.3, 0.9); }
     if (rng.chance(p)) { faults.push('early-termination'); st.stopFraction = rng.range(0.35, 0.8); }
     // A submaximal blow is either a weaker push from full inflation or a full push from an incomplete inspiration; only the second shows in the FIVC.
     if (rng.chance(p)) {
@@ -148,17 +144,36 @@ export function generateManeuvers6(seed, { fvc, fev1, flow: fl, technique, prefi
       }
     }
     const targets = { fvc: st.fvcT, fev1: Math.min(st.fev1T, 0.985 * st.fvcT), pef: st.pefT };
-    let curve;
-    if (st.bevOfLimit === null) curve = curveToPlateau(targets, st.r, margin, cap, best.T, best);
-    else curve = curveWithBev(targets, st.bevOfLimit * Math.max(S.bevFractionOfFvc.value * st.fvcT, S.bevAbsoluteLiters.value), margin, cap, best.T, best);
-    if (ceilingExp !== null) curve = withCeiling(curve, { flow: ceilingExp * Math.exp(0.02 * ceilNoise), transient: fl.ceiling.transient });
+    const lung = (fev1) => {
+      const c = curveToPlateau({ ...targets, fev1 }, st.r, margin, cap - (st.leak ?? 0), best.T, best);
+      return ceilingExp === null ? c : withCeiling(c, { flow: ceilingExp * Math.exp(0.02 * ceilNoise), transient: fl.ceiling.transient });
+    };
+    let curve = lung(targets.fev1);
+    if (st.bevOfLimit !== null) {
+      // The leak costs FEV1 on a fixed flow-volume curve, and the smaller compression of thoracic gas returns about as much
+      // (research/airflow-model), so the blow keeps the FEV1 it would have had with a prompt start.
+      const goal = volume(curve, backExtrapolation(curve).t0 + 1);
+      const fev1After = (c) => volume(c, backExtrapolation(c).t0 + 1);
+      // Damped steps: in severe obstruction the FEV1 after the leak changes almost twice as fast as the target.
+      let aim = targets.fev1, slow = hesitant(curve, st), miss = goal - fev1After(slow), least = Math.abs(miss);
+      for (let k = 0; k < 5 && Math.abs(miss) > 0.005 * goal; k++) {
+        aim = Math.min(aim + 0.7 * miss, 0.985 * targets.fvc);
+        const next = hesitant(lung(aim), st), left = goal - fev1After(next);
+        if (Math.abs(left) < least) { slow = next; least = Math.abs(left); }
+        miss = left;
+      }
+      curve = slow;
+    }
+    // After a leak the times of an early stop and of a glottic closure count from time zero, not from the first gas that escaped.
+    const zero = st.bevOfLimit === null ? 0 : backExtrapolation(curve).t0;
     let tStop = curve.T;
-    if (st.stopFraction < Infinity) tStop = Math.min(tStop, Math.max(1.6, st.stopFraction * Math.min(plateauTime(curve), curve.T)));
+    if (st.stopFraction < Infinity) tStop = Math.min(tStop, Math.max(zero + 1.6, st.stopFraction * Math.min(plateauTime(curve), curve.T)));
     if (st.glottisClosedAt !== null) {
-      st.glottisClosedAt = Math.min(st.glottisClosedAt, 0.8 * tStop);
+      st.glottisClosedAt = zero + Math.min(st.glottisClosedAt, 0.8 * (tStop - zero));
       tStop = st.glottisClosedAt;
     }
     const row = tabulate(curve, tStop, faults, st.glottisClosedAt);
+    if (zero > 0 && st.glottisClosedAt !== null) row.closedAfterZero = st.glottisClosedAt - zero;
     if (st.pauseSeconds !== null) row.pauseSeconds = st.pauseSeconds;
     const inspiratory = recordInspiration({ fvc: row.fvc, faults, belowTlcBy: st.belowTlc ? Math.max(fvc - st.fvcT, 0) : 0, pif: fl.pif, ceiling: ceilingInsp }, createStream(seed, `v6-${prefix}-inspiration-${i}`));
     maneuvers.push({ ...row, fif50: inspiratory.fif50, inspiratory, curve, index: i });

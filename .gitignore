@@ -17,3 +17,6 @@ benchmarks/*.txt
 
 # Agent worktrees
 .claude/
+
+# Output of the airflow study.
+research/airflow-model/out/

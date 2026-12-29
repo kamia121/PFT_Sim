@@ -7,7 +7,7 @@ import { buildCase } from '../src/core/case.js';
 import { createStream } from '../src/core/prng.js';
 import { interpret, compareEquations } from '../src/interpret/interpret.js';
 import { createReference } from '../src/reference/gli.js';
-import { composeNarrative, extractFacts, applicableFlaws, sentenceTypes, caveatCore, FLAWS, BANNED_PHRASES, CAVEAT_PARAPHRASE } from '../src/interpret/narrative.js';
+import { composeNarrative, extractFacts, applicableFlaws, sentenceTypes, caveatCore, FLAWS, BANNED_PHRASES, CAVEAT_PARAPHRASE, caveatClause } from '../src/interpret/narrative.js';
 import { SCENARIOS } from '../src/scenarios/library.js';
 
 const ds = await loadDatasets();
@@ -39,7 +39,7 @@ const POOL = {
   decoy: ['Decoy: testing was performed supine', 'Decoy: supplemental oxygen was in use'],
 };
 /** What the narrative writes for a caveat: the paraphrase, never the caveat text. */
-const stated = (cv) => caveatCore(CAVEAT_PARAPHRASE[cv.id]);
+const stated = (cv, hasComparison) => caveatCore(caveatClause(cv.id, hasComparison));
 
 /** Scenario object following the contract in docs/ARCHITECTURE-NEXT.md; the scenario module is not on this branch. */
 function synthScenario(c, seed, level) {
@@ -139,7 +139,7 @@ function assertFinalMatchesKey({ c, cmp, interp }, final, label, { caveats = tru
   // caveats
   const sc = caveats ? c.scenario : null;
   for (const cv of sc?.caveats ?? []) {
-    const core = stated(cv);
+    const core = stated(cv, Boolean(interp.bd));
     assert.ok(!final.includes(cv.text) && !final.includes(caveatCore(cv.text)), tag('the caveat text is quoted'));
     if (cv.weight === 'major' && !NO_EFFECT.test(cv.text)) assert.ok(final.includes(core), tag(`major caveat missing: ${core}`));
     if (NO_EFFECT.test(cv.text)) assert.ok(final.includes(core) && f.includes('caveat:no-effect'), tag(`no-effect caveat: ${core}`));
@@ -229,8 +229,8 @@ test('600 random cases: final statements agree with the key, name the caveats an
     // limitations section: major first, then minor, no-effect items stated as such
     const lim = n.sections.find((s) => s.id === 'limitations').text;
     const cav = c.scenario?.caveats ?? [];
-    const majors = cav.filter((v) => v.weight === 'major' && !NO_EFFECT.test(v.text)).map(stated);
-    const minors = cav.filter((v) => v.weight === 'minor' && !NO_EFFECT.test(v.text)).map(stated);
+    const majors = cav.filter((v) => v.weight === 'major' && !NO_EFFECT.test(v.text)).map((v) => stated(v, Boolean(interp.bd)));
+    const minors = cav.filter((v) => v.weight === 'minor' && !NO_EFFECT.test(v.text)).map((v) => stated(v, Boolean(interp.bd)));
     for (const t of majors) assert.ok(lim.includes(t), `${label}: major caveat missing from limitations`);
     for (const t of minors) assert.ok(lim.includes(t), `${label}: minor caveat missing from limitations: ${t} | ${lim}`);
     if (majors.length && minors.length) assert.ok(lim.indexOf(majors[0]) < lim.indexOf(minors[0]), `${label}: major caveats come first`);
@@ -608,4 +608,9 @@ test('a session with no usable maneuver cannot be interpreted and says so, quali
     assert.ok(n.distractors.length >= 5 && n.distractors.every((d) => d.text !== n.finalStatement));
     for (const d of n.distractors) assertContradicts({ c: { report: g.report, scenario: undefined }, cmp: g.cmp, interp: g.interp }, d, f);
   }
+});
+
+test('without a bronchodilator comparison no caveat clause speaks of one', () => {
+  for (const id of Object.keys(CAVEAT_PARAPHRASE)) assert.doesNotMatch(caveatClause(id, false), /bronchodilator/i, id);
+  for (const id of Object.keys(CAVEAT_PARAPHRASE)) assert.equal(caveatClause(id, true), CAVEAT_PARAPHRASE[id]);
 });
